@@ -38,6 +38,12 @@ create unique index if not exists exam_results_one_per_roll on public.exam_resul
 -- RLS on with no policies means the public anon key gets nothing.
 alter table public.exam_results enable row level security;
 
+-- Newer Supabase projects don't give new tables to any role automatically.
+-- Our server uses the secret key, which acts as service_role, so give that role (only) access.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.exam_results to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
 -- An easy table to read or export as CSV: one column per module.
 create or replace view public.exam_results_summary
 with (security_invoker = true) as
@@ -52,3 +58,6 @@ select
   coding_points, coding_max, duration_min, started_at, ended_at
 from public.exam_results
 order by submitted_at desc;
+
+-- the summary view, for the same role
+grant select on public.exam_results_summary to service_role;
