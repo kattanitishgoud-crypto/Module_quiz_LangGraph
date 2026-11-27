@@ -13,7 +13,11 @@ function supabase() {
   if (!url || !key) return null;
   // accept the Project URL with or without a trailing /rest/v1/
   const base = `${url.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '')}/rest/v1`;
-  const headers = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
+  const k = key.trim();
+  // New Supabase keys (sb_secret_...) go only in the apikey header; old JWT keys (eyJ...) go in both.
+  const headers = k.startsWith('sb_')
+    ? { apikey: k, 'Content-Type': 'application/json' }
+    : { apikey: k, Authorization: `Bearer ${k}`, 'Content-Type': 'application/json' };
   return { base, headers };
 }
 
@@ -29,6 +33,7 @@ async function alreadyTaken(db, uid, roll) {
 
 // a short, plain reason when Supabase refuses, so the problem shows on screen (never includes the key)
 function whyNot(status, text) {
+  if (/row-level security|42501/i.test(text)) return 'That key can\'t write: use the secret (service_role) key, not the anon/publishable one';
   if (status === 401 || status === 403 || /JWT|apikey|Invalid API key/i.test(text)) return 'Supabase rejected the key: check SUPABASE_SERVICE_ROLE_KEY in Vercel';
   if (/PGRST205|42P01|does not exist|Could not find the table/i.test(text)) return 'Table exam_results not found: run supabase/schema.sql';
   if (/PGRST204|column/i.test(text)) return 'The table is out of date: run supabase/schema.sql again';
