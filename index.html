@@ -460,6 +460,16 @@ b{font-weight:650}
 .hintm .hpts small{flex-basis:100%;font:500 12.5px var(--sans);color:var(--mute);margin-top:-6px}
 .hintm .hpts{flex-wrap:wrap}
 .hintm .hrow{display:flex;gap:10px;justify-content:center;margin-top:18px}
+
+/* three fields on the start screen */
+.form.three{grid-template-columns:1fr 1fr 1fr;max-width:620px}
+@media (max-width:640px){.form.three{grid-template-columns:1fr}}
+/* saved / saving / not saved */
+.sync{display:inline-flex;align-items:center;gap:8px;font:500 13.5px var(--sans);color:var(--mute)}
+.sync:empty{display:none}.sync svg{width:16px;height:16px}
+.sync.ok{color:var(--good)}.sync.fail,.sync.local,.sync.dup{color:var(--bad)}
+.sync .spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--clay);animation:spinR .8s linear infinite}@keyframes spinR{to{transform:rotate(360deg)}}
+.sync .btn.sm{height:30px;padding:0 10px;font-size:12.5px}
 </style></head>
 <body>
 <script>/* ===== LangGraph League: the question bank (30 questions from the 5 decks, asked in one mixed run) =====
@@ -589,6 +599,38 @@ voice:[
  ['record_voice()','def record_voice():\n    chunks = []\n\n    def save_chunk(indata, frames, time, status):\n§        chunks.append(indata.copy())\n\n§    with sd.InputStream(samplerate=16000, channels=1, callback=save_chunk):\n        console.input("[bold red]● Recording[/] Press Enter to stop ")\n§    sf.write("voice.wav", np.concatenate(chunks), 16000)\n    return "voice.wav"'],
  ['speech_to_text()','aai.settings.api_key = os.getenv("ASSEMBLYAI_API_KEY")\n\ndef speech_to_text(audio_path):\n    transcript = aai.Transcriber().transcribe(audio_path)\n    return transcript.text'],
  ['The /voice command in chat()','        task = console.input("\\n[bold]>[/] ")\n        if task == "/exit":\n            break\n§        if task == "/voice":\n§            task = speech_to_text(record_voice())\n§            console.print(f"[bold]You said:[/] {escape(task)}")\n        result = claude_code.invoke({"messages": [HumanMessage(content=task)]}, config)']]};
+
+/* ===== Saving the result: the page sends it to our Vercel function (/api/submit), which writes it to Supabase.
+   The Supabase key lives only on Vercel. Each attempt has its own id, so a retry updates the same row. ===== */
+const SUBMIT_URL='/api/submit';
+const uuid=()=>(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)}));
+const plainText=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
+function resultPayload(){const {ok,lab,mins}=stats(),t=tierFor(S.score);
+ // module by module: questions right, out of how many, and points
+ const by_module={};ROUNDS.forEach(R=>{const ids=QS.map((q,i)=>i).filter(i=>QS[i].r===R.id);by_module[R.id]={module:R.title,correct:ids.filter(i=>S.answers[i]&&S.answers[i].ok).length,total:ids.length,points:ids.reduce((a,i)=>a+(S.answers[i]?S.answers[i].pts:0),0),max_points:ids.length*BASE}});
+ by_module.coding={module:'Coding missions',correct:S.lab.steps.filter(s=>s&&s.pts>0).length,total:LAB_STEPS,points:lab,max_points:LAB_MAX};
+ const names=['Rocket · design the state','Rocket · write a node','Rocket · build and launch','Rocket · crash test','Drone · read the state','Drone · fix the route','Drone · add a node'];
+ return {attempt_id:S.aid,uid:S.uid,name:S.name,roll_no:S.roll,
+  score:S.score,max_score:MAXPTS,league:TIERS[t].n,correct:ok,total_questions:QS.length,coding_points:lab,coding_max:LAB_MAX,
+  warnings:S.warn,terminated:!!S.terminated,best_streak:S.best,duration_min:mins,
+  started_at:new Date(S.started).toISOString(),ended_at:new Date(S.ended||Date.now()).toISOString(),
+  by_module,
+  coding_steps:names.map((n,i)=>{const s=S.lab.steps[i];return {step:n,points:s?s.pts:0,max:LAB_PTS[i],hints:s?s.hints||0:0,done:!!s}}),
+  answers:S.order.map((qid,k)=>{const q=QS[qid],a=S.answers[qid];return {n:k+1,module:q.r,type:q.type,question:plainText(q.prompt).slice(0,400),correct:!!(a&&a.ok),points:a?a.pts:0,response:a?String(a.resp||'').slice(0,400):null}}),
+  exits:S.log.map(l=>({at:new Date(l.t).toISOString(),why:l.why}))}}
+function syncChip(){const c=$('#sync');if(!c)return;const st=S.sync||'';
+ c.className='sync '+st;c.innerHTML=st==='ok'?`${IC.check}Saved to your records`:st==='sending'?'<i class="spin"></i>Saving your result…':st==='local'?`${IC.warn}Not saved: this copy was opened as a file. Use the exam website.`:st==='dup'?`${IC.warn}Not saved: this ${S.dupBy==='roll'?'roll number':'user ID'} already has a saved result. Only one attempt counts.`:st==='fail'?`${IC.warn}Couldn’t save yet. Retrying… <button class="btn ghost sm" id="sync-retry">Try now</button>`:'';
+ const b=$('#sync-retry');if(b)b.onclick=()=>submitResult(true)}
+// has this user ID or roll number already submitted? 'uid', 'roll' or null (null too if the check can't be reached)
+async function takenBefore(uid,roll){try{const r=await fetch(`/api/check?uid=${encodeURIComponent(uid)}&roll=${encodeURIComponent(roll)}`);const j=await r.json();return j.ok&&j.taken?j.by:null}catch(e){return null}}
+let SYNC_T=0;
+async function submitResult(now){if(S.sync==='ok'||S.phase!=='done')return;clearTimeout(SYNC_T);
+ if(location.protocol==='file:'){S.sync='local';syncChip();return}
+ S.sync='sending';syncChip();let err='';
+ try{const r=await fetch(SUBMIT_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(resultPayload()),keepalive:true});
+  const j=await r.json().catch(()=>({}));if(r.ok&&j.ok)S.sync='ok';else if(r.status===409&&j.error==='already_submitted'){S.sync='dup';S.dupBy=j.by}else{S.sync='fail';err=j.error||('HTTP '+r.status)}}
+ catch(e){S.sync='fail';err=e.message}
+ if(err)S.syncErr=err;save();syncChip();if(S.sync==='fail')SYNC_T=setTimeout(submitResult,10000)}
 
 /* ===== LangGraph League: the exam engine ===== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -725,10 +767,10 @@ const MAXPTS=QS.length*BASE+LAB_MAX; // 300 + 200 = 500
 let S=null;
 function fresh(){const seed=(Date.now()^Math.floor(Math.random()*1e9))>>>0,r=rng(seed);
  const order=shuffle(QS.map((q,i)=>i),r);
- return {v:3,seed,order,qi:0,phase:'land',name:'',roll:'',answers:{},score:0,streak:0,best:0,tier:0,warn:0,log:[],started:0,ended:0,terminated:false,lab:{mi:0,si:0,steps:[],h:0,shown:false,code:''}}}
+ return {v:4,aid:uuid(),uid:'',sync:'',seed,order,qi:0,phase:'land',name:'',roll:'',answers:{},score:0,streak:0,best:0,tier:0,warn:0,log:[],started:0,ended:0,terminated:false,lab:{mi:0,si:0,steps:[],h:0,shown:false,code:''}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){if(/reset/.test(location.hash)){try{localStorage.removeItem(KEY)}catch(e){}history.replaceState(null,'',location.pathname+(FAST?'#fast':''))}
- try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===3)return s}catch(e){}return fresh()}
+ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===4)return s}catch(e){}return fresh()}
 const qAt=k=>QS[S.order[k]];
 const roundOf=q=>ROUNDS.find(R=>R.id===q.r);
 const tierFor=pts=>{let t=0;TIERS.forEach((T,i)=>{if(pts/MAXPTS>=T.min)t=i});return t};
@@ -750,7 +792,7 @@ function landing(){setHue('#D97757');host(false);
    <div class="brand"><div class="mk">${I('<circle cx="6" cy="7" r="2.3" fill="#fff"/><circle cx="18" cy="7" r="2.3" fill="#fff"/><circle cx="12" cy="17" r="2.3" fill="#D97757" stroke="#D97757"/><path d="M7.4 8.6l3.6 6.6M16.6 8.6 13 15.2M8.4 7h7.2" stroke="#fff"/>')}</div><div><b>LangGraph League</b><br><span>Module exam · Semester 4</span></div></div>
    <h1><span class="w">Prove</span> <span class="w" style="animation-delay:.08s">you</span> <span class="w" style="animation-delay:.16s">can</span><br><span class="w" style="animation-delay:.24s"><em>build</em></span> <span class="w" style="animation-delay:.32s"><em>agents.</em></span></h1>
    <p class="lead">30 questions and 2 coding missions in one run. Your score and your league, from Bronze to Diamond, are revealed at the end.</p>
-   <div class="form"><div class="field"><label>Your name</label><input id="nm" maxlength="60" autocomplete="off" spellcheck="false"></div><div class="field"><label>Roll number</label><input id="rl" maxlength="30" autocomplete="off" spellcheck="false"></div></div>
+   <div class="form three"><div class="field"><label>Your name</label><input id="nm" maxlength="60" autocomplete="off" spellcheck="false"></div><div class="field"><label>Roll number</label><input id="rl" maxlength="30" autocomplete="off" spellcheck="false"></div><div class="field"><label>User ID</label><input id="ud" maxlength="64" autocomplete="off" spellcheck="false"></div></div>
    <div class="rules">
     <div class="rule"><i>${IC.full}</i><div><b>Full screen only</b>Leaving it is a warning. The 4th exit ends the exam.</div></div>
     <div class="rule"><i>${IC.lock}</i><div><b>Answers lock in</b>No going back. Think, then lock it in.</div></div>
@@ -765,9 +807,17 @@ function landing(){setHue('#D97757');host(false);
    <div class="float-node" style="right:4%;top:30%;animation-delay:-1.6s"><i style="background:#7C6FD6"></i>interrupt()</div>
    <div class="float-node" style="left:10%;bottom:16%;animation-delay:-3s"><i style="background:#2F9E8F"></i>add_edge</div>
    <div class="float-node" style="right:8%;bottom:10%;animation-delay:-2.2s"><i style="background:#E36A8C"></i>/voice</div></div></div>`,'');
- const nm=s.querySelector('#nm'),rl=s.querySelector('#rl');nm.value=S.name||'';rl.value=S.roll||'';setTimeout(()=>nm.focus(),400);
- s.querySelector('#go').onclick=async()=>{const n=nm.value.trim();if(!n){nm.focus();nm.parentElement.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300});$('#gomsg').textContent='Type your name first.';return}
-  S.name=n;S.roll=rl.value.trim();SFX.init();
+ const nm=s.querySelector('#nm'),rl=s.querySelector('#rl'),ud=s.querySelector('#ud');nm.value=S.name||'';rl.value=S.roll||'';ud.value=S.uid||'';setTimeout(()=>nm.focus(),400);
+ s.querySelector('#go').onclick=async()=>{
+  // all three are saved with the result, so all three are needed
+  for(const [el,what] of [[nm,'your name'],[rl,'your roll number'],[ud,'your user ID']])if(!el.value.trim()){el.focus();el.parentElement.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300});$('#gomsg').textContent=`Type ${what} first.`;return}
+  const uid=ud.value.trim().toLowerCase(),roll=rl.value.trim().toUpperCase();
+  if(!/^[a-z0-9._@-]{1,64}$/.test(uid)){ud.focus();$('#gomsg').textContent='User ID: use only letters, numbers, and . _ @ -';return}
+  if(!/^[A-Z0-9._\/-]{1,40}$/.test(roll)){rl.focus();$('#gomsg').textContent='Roll number: use only letters, numbers, and . _ / -';return}
+  // one attempt per student: ask the server before starting (skipped when opened as a file)
+  if(S.phase==='land'&&location.protocol!=='file:'){$('#gomsg').textContent='Checking…';
+   const t=await takenBefore(uid,roll);if(t){$('#gomsg').innerHTML=`This ${t==='roll'?'roll number':'user ID'} has <b>already taken the exam</b>. Only one attempt is allowed.`;return}}
+  S.name=nm.value.trim();S.roll=roll;S.uid=uid;SFX.init();
   if(!(await enterFS())){$('#gomsg').innerHTML='Full screen is blocked here. <b>Open the exam in its own browser tab</b>, then try again.';return}
   S.started=Date.now();S.phase='q';save();question()}}
 
@@ -1029,19 +1079,19 @@ async function reveal(t){if(FAST||S.revealed)return;S.revealed=true;save();SFX.r
  await new Promise(r=>{const end=()=>{o.remove();r()};o.onclick=end;setTimeout(end,2800)})}
 function results(){host(false);setHue('#D97757');const {ok,lab,mins}=stats(),t=tierFor(S.score);S.tier=Math.max(S.tier,t);reveal(t);
  const rounds=ROUNDS.map(R=>{const ids=QS.map((q,i)=>i).filter(i=>QS[i].r===R.id),c=ids.filter(i=>S.answers[i]&&S.answers[i].ok).length;return {R,c,n:ids.length}});
- const s=show(`<div class="res"><div class="rhero">${badge(t)}<div><div class="eyebrow">LangGraph League · final result</div><h1>${TIERS[t].n} league</h1><p>${esc(S.name)}${S.roll?' · '+esc(S.roll):''}</p>${S.terminated?'<span class="ended">Exam ended: left full screen more than 3 times</span>':''}</div>
+ const s=show(`<div class="res"><div class="rhero">${badge(t)}<div><div class="eyebrow">LangGraph League · final result</div><h1>${TIERS[t].n} league</h1><p>${esc(S.name)}${S.roll?' · '+esc(S.roll):''}${S.uid?' · ID '+esc(S.uid):''}</p>${S.terminated?'<span class="ended">Exam ended: left full screen more than 3 times</span>':''}</div>
   <div class="tot"><b id="tot">0</b><small>points out of ${MAXPTS}</small></div></div>
   <div class="kpis"><div class="kpi"><small>Correct</small><b>${ok}/${QS.length}</b></div><div class="kpi"><small>Accuracy</small><b>${Math.round(ok/QS.length*100)}%</b></div><div class="kpi"><small>Best streak</small><b>${S.best}</b></div><div class="kpi"><small>Coding</small><b>${lab}/${LAB_MAX}</b></div><div class="kpi"><small>Warnings</small><b>${S.warn}/3</b></div></div>
   <div class="rgrid"><div class="panel"><h4>By deck</h4>${rounds.map(x=>`<div class="bar" style="--c:${x.R.hue}"><span>${x.R.n}. ${esc(x.R.short)}</span><div class="tr"><i data-w="${x.c/x.n*100}"></i></div><b>${x.c}/${x.n}</b></div>`).join('')}
    <div class="bar" style="--c:#E2A031"><span>6. Coding missions</span><div class="tr"><i data-w="${lab/(LAB_MAX)*100}"></i></div><b>${lab}</b></div></div>
    <div class="panel"><h4>Coding missions</h4>${labRows()}<p style="margin:14px 0 0;font-size:13px;color:var(--mute)">${mins} min in the exam · ${S.log.length?S.log.length+' exit'+(S.log.length>1?'s':'')+' logged':'no exits logged'}</p></div></div>
   <div class="panel"><h4>Every question, with the correct answer</h4><div class="review">${S.order.map((qid,k)=>{const q=QS[qid],a=S.answers[qid];return `<div class="rv"><span class="st ${a?(a.ok?'ok':'no'):'na'}">${a?(a.ok?'✓':'✗'):'–'}</span><div><div class="q"><b>Q${k+1}.</b> ${q.prompt}</div><div class="a">Correct: <code>${esc(answerText(q))}</code>${a&&!a.ok?`<br>Yours: ${esc(a.resp||'')}`:''}</div></div><span class="k">${KIND[q.type][0]}</span></div>`}).join('')}</div>
-  <div class="racts"><button class="btn clay" id="dl">${IC.dl}Download result</button></div></div></div>`);
+  <div class="racts"><button class="btn clay" id="dl">${IC.dl}Download result</button><div class="sync" id="sync"></div></div></div></div>`);
  countTo(s.querySelector('#tot'),0,S.score,1600);setTimeout(()=>s.querySelectorAll('.tr i').forEach(i=>i.style.width=i.dataset.w+'%'),200);
- s.querySelector('#dl').onclick=downloadReport;window.__done=true}
+ s.querySelector('#dl').onclick=downloadReport;syncChip();submitResult();window.__done=true}
 function labRows(){const names=['Rocket · design the state','Rocket · write a node','Rocket · build and launch','Rocket · crash test','Drone · read the state','Drone · fix the route','Drone · add a node'];
  return names.map((n,i)=>{const s=S.lab.steps[i];return `<div class="bar" style="--c:#E2A031;grid-template-columns:1fr 70px"><span>${n}</span><b>${s?s.pts+' pts':'—'}</b></div>`}).join('')}
-function downloadReport(){const {ok,lab,mins}=stats(),t=tierFor(S.score),data={name:S.name,roll:S.roll,score:S.score,max:MAXPTS,rank:TIERS[t].n,correct:ok,total:QS.length,coding:lab,warnings:S.warn,terminated:S.terminated,started:new Date(S.started).toISOString(),ended:new Date(S.ended||Date.now()).toISOString(),
+function downloadReport(){const {ok,lab,mins}=stats(),t=tierFor(S.score),data={uid:S.uid,name:S.name,roll:S.roll,score:S.score,max:MAXPTS,rank:TIERS[t].n,correct:ok,total:QS.length,coding:lab,warnings:S.warn,terminated:S.terminated,started:new Date(S.started).toISOString(),ended:new Date(S.ended||Date.now()).toISOString(),
   answers:S.order.map((qid,k)=>({q:k+1,type:QS[qid].type,ok:!!(S.answers[qid]&&S.answers[qid].ok),points:S.answers[qid]?S.answers[qid].pts:0})),coding_steps:S.lab.steps.map(s=>s?s.pts:0),exits:S.log.map(l=>({at:new Date(l.t).toISOString(),why:l.why}))};
  const code=hash(JSON.stringify(data)+'|lgl'),row=(k,v)=>`<tr><th>${k}</th><td>${v}</td></tr>`;
  const html=`<!doctype html><html><head><meta charset="utf-8"><title>LangGraph League result · ${esc(S.name)}</title><style>body{font:15px/1.5 system-ui,sans-serif;background:#F9F9F6;color:#1C1A17;margin:0;padding:40px}main{max-width:860px;margin:auto;background:#fff;border-radius:20px;padding:34px;box-shadow:0 20px 60px -20px rgba(0,0,0,.15)}h1{margin:0 0 4px;font-size:30px}table{border-collapse:collapse;width:100%;margin:18px 0}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eee;vertical-align:top}th{color:#8C867A;font-weight:600;width:200px}.ok{color:#1E9B6A;font-weight:700}.no{color:#DC4B4B;font-weight:700}code{background:#FBEDE6;padding:1px 5px;border-radius:5px;font-size:13px}small{color:#8C867A}</style></head><body><main>
@@ -1379,7 +1429,7 @@ window.__x={S:()=>S,start:()=>{const b=$('#go');if(b)b.click()},
  answerNow(){const q=QS[S.order[S.qi]];return q},
   // test helpers: set the correct answer through each question type's own state, and check the grader
  auto:()=>{CUR.auto();return CUR.grade()},rawGrade:()=>CUR.grade(),done:()=>CUR.done(),type:()=>QS[S.order[S.qi]].type,
- lock:()=>lockIn(),labSet:c=>{edt.value=c;edPaint()},labAnswer:()=>MISSIONS[S.lab.mi].steps[S.lab.si].answer,labRun:()=>labRun(),phase:()=>S.phase};
+ lock:()=>lockIn(),labSet:c=>{edt.value=c;edPaint()},labAnswer:()=>MISSIONS[S.lab.mi].steps[S.lab.si].answer,labRun:()=>labRun(),phase:()=>S.phase,payload:()=>resultPayload()};
 resume();
 </script>
 </body></html>
