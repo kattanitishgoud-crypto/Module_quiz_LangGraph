@@ -21,10 +21,18 @@ function supabase() {
 async function alreadyTaken(db, uid, roll) {
   const q = `${db.base}/exam_results?select=uid,roll_no&exam=eq.langgraph_league&or=(uid.eq.${encodeURIComponent(uid)},roll_no.eq.${encodeURIComponent(roll)})&limit=1`;
   const r = await fetch(q, { headers: db.headers });
-  if (!r.ok) throw new Error('lookup failed ' + r.status);
+  if (!r.ok) throw new Error(whyNot(r.status, await r.text()));
   const rows = await r.json();
   if (!rows.length) return null;
   return rows[0].uid === uid ? 'uid' : 'roll';
 }
 
-module.exports = { normUid, normRoll, UID_OK, ROLL_OK, supabase, alreadyTaken };
+// a short, plain reason when Supabase refuses, so the problem shows on screen (never includes the key)
+function whyNot(status, text) {
+  if (status === 401 || status === 403 || /JWT|apikey|Invalid API key/i.test(text)) return 'Supabase rejected the key: check SUPABASE_SERVICE_ROLE_KEY in Vercel';
+  if (/PGRST205|42P01|does not exist|Could not find the table/i.test(text)) return 'Table exam_results not found: run supabase/schema.sql';
+  if (/PGRST204|column/i.test(text)) return 'The table is out of date: run supabase/schema.sql again';
+  return 'Database error ' + status;
+}
+
+module.exports = { normUid, normRoll, UID_OK, ROLL_OK, supabase, alreadyTaken, whyNot };

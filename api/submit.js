@@ -3,7 +3,7 @@
 //   SUPABASE_URL               e.g. https://abcd1234.supabase.co
 //   SUPABASE_SERVICE_ROLE_KEY  Project Settings > API > service_role (secret)
 
-const { normUid, normRoll, UID_OK, ROLL_OK, supabase } = require('./_shared');
+const { normUid, normRoll, UID_OK, ROLL_OK, supabase, whyNot } = require('./_shared');
 
 const MODULES = ['intro', 'cc1', 'cc2', 'cc3', 'voice', 'coding'];
 
@@ -102,7 +102,7 @@ module.exports = async (req, res) => {
     }
     if (!r.ok) {
       console.error('Supabase error', r.status, text.slice(0, 500));
-      return res.status(502).json({ ok: false, error: 'Could not save the result' });
+      return res.status(502).json({ ok: false, error: whyNot(r.status, text) });
     }
     const saved = JSON.parse(text)[0] || {};
     return res.status(200).json({ ok: true, id: saved.id });

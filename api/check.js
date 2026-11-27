@@ -15,6 +15,6 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ok: true, taken: !!by, by });
   } catch (e) {
     console.error(e);
-    return res.status(502).json({ ok: false, error: 'Could not reach the database' });
+    return res.status(502).json({ ok: false, error: e.message || 'Could not reach the database' });
   }
 };
