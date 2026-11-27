@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LangGraph League · Module exam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root{
+ --bg:#F9F9F6;--bg2:#FBF9F5;--mint:#F6F9F6;--lav:#F6F6F9;--card:#FFFFFF;
+ --ink:#1C1A17;--ink2:#4A463F;--mute:#8C867A;--faint:#B9B3A7;--line:rgba(28,26,23,.075);--line2:rgba(28,26,23,.13);
+ --clay:#D97757;--clay2:#BF5F3F;--claybg:#FBEDE6;--good:#1E9B6A;--goodbg:#E6F5EE;--bad:#DC4B4B;--badbg:#FCEBEA;--gold:#E2A031;--goldbg:#FCF3DF;
+ --hue:#D97757;
+ --head:'Bricolage Grotesque',system-ui,sans-serif;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+ --sh1:0 1px 1px rgba(28,26,23,.03),0 2px 6px rgba(28,26,23,.04);
+ --sh2:0 1px 2px rgba(28,26,23,.04),0 10px 28px -6px rgba(28,26,23,.09),0 34px 70px -30px rgba(28,26,23,.12);
+ --sh3:0 2px 4px rgba(28,26,23,.05),0 24px 60px -12px rgba(28,26,23,.18);
+ --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077 20.4%,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
+ --ease:cubic-bezier(.22,.9,.24,1)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:400 15.5px/1.55 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input,textarea{font:inherit;color:inherit}
+code,.mono{font-family:var(--mono);font-variant-ligatures:none}
+code{font-size:.88em;background:rgba(217,119,87,.1);color:#9A4A2E;border-radius:6px;padding:.08em .38em}
+b{font-weight:650}
+::selection{background:rgba(217,119,87,.22)}
+
+/* ---------- the living background ---------- */
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,var(--bg2),var(--bg) 50%,var(--mint))}
+#bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 26s ease-in-out infinite alternate}
+#bg i:nth-child(1){width:46vw;height:46vw;left:-12vw;top:-16vw;background:radial-gradient(circle,#FFE1CF,transparent 70%)}
+#bg i:nth-child(2){width:40vw;height:40vw;right:-10vw;top:10vh;background:radial-gradient(circle,#E5E3FA,transparent 70%);animation-duration:32s}
+#bg i:nth-child(3){width:44vw;height:44vw;left:24vw;bottom:-22vw;background:radial-gradient(circle,#DDF1E6,transparent 70%);animation-duration:38s}
+#bg i:nth-child(4){width:26vw;height:26vw;right:18vw;bottom:-6vw;background:radial-gradient(circle,#FFF0C8,transparent 70%);animation-duration:29s}
+@keyframes drift{to{transform:translate(6vw,4vh) scale(1.12)}}
+#bg:before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(28,26,23,.07) 1px,transparent 1.3px);background-size:26px 26px;mask-image:radial-gradient(ellipse 80% 70% at 50% 40%,#000 30%,transparent 85%)}
+#bg:after{content:'';position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#app{position:fixed;inset:0;z-index:1}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;animation:scrIn .7s var(--ease) both}
+.screen.out{animation:scrOut .45s var(--ease) both;pointer-events:none}
+@keyframes scrIn{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(6px)}}
+@keyframes scrOut{to{opacity:0;transform:translateY(-14px) scale(.985);filter:blur(6px)}}
+
+/* ---------- buttons and chips ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:16px;font:600 16px var(--sans);letter-spacing:-.005em;transition:transform .35s var(--spring),box-shadow .3s,background .3s,opacity .3s;white-space:nowrap}
+.btn.pri{color:#FFF9F4;background:linear-gradient(180deg,#2A2723,#171512);box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 10px 24px -6px rgba(28,26,23,.45),0 2px 4px rgba(28,26,23,.2)}
+.btn.pri:hover{transform:translateY(-2px)}.btn.pri:active{transform:translateY(0) scale(.98)}
+.btn.clay{color:#fff;background:linear-gradient(180deg,#E3896B,#C9643F);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 12px 28px -8px rgba(201,100,63,.6)}
+.btn.clay:hover{transform:translateY(-2px)}
+.btn.ghost{background:#fff;border:1px solid var(--line2);box-shadow:var(--sh1);color:var(--ink2)}.btn.ghost:hover{border-color:rgba(28,26,23,.25);color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important}
+.btn svg{width:18px;height:18px}
+.btn kbd{font:600 11px var(--mono);padding:3px 7px;border-radius:7px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.8)}
+.chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:99px;font:600 12.5px var(--sans);background:#fff;border:1px solid var(--line);box-shadow:var(--sh1);color:var(--ink2)}
+.chip svg{width:15px;height:15px}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+
+/* ---------- landing ---------- */
+.land{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:40px;padding:5vh 6vw;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+.brand .mk{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#2A2723,#14120F);display:grid;place-items:center;box-shadow:var(--sh2)}
+.brand .mk svg{width:22px;height:22px}
+.brand b{font:700 15px var(--head);letter-spacing:-.01em}.brand span{font-size:13px;color:var(--mute)}
+.land h1{margin:0 0 14px;font:800 clamp(44px,6.2vw,88px)/.92 var(--head);letter-spacing:-.045em}
+.land h1 em{font-style:normal;background:linear-gradient(100deg,#D97757,#E2A031 55%,#C9643F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.land h1 .w{display:inline-block;animation:wordUp .9s var(--ease) both}
+@keyframes wordUp{from{opacity:0;transform:translateY(40%) rotate(2deg);filter:blur(8px)}}
+.land .lead{font-size:18px;color:var(--ink2);max-width:520px;margin:0 0 28px;animation:wordUp .9s .35s var(--ease) both}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:540px;animation:wordUp .9s .45s var(--ease) both}
+.field{position:relative}.field input{width:100%;height:56px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.86);padding:20px 16px 6px;outline:none;font-size:15.5px;box-shadow:var(--sh1);transition:border-color .25s,box-shadow .25s;user-select:text}
+.field input:focus{border-color:rgba(217,119,87,.6);box-shadow:0 0 0 4px rgba(217,119,87,.12)}
+.field label{position:absolute;left:17px;top:8px;font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:540px;margin:16px 0 24px;animation:wordUp .9s .55s var(--ease) both}
+.rule{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.7);border:1px solid var(--line);font-size:13.5px;color:var(--ink2);backdrop-filter:blur(8px)}
+.rule i{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--claybg);color:var(--clay2)}.rule i svg{width:16px;height:16px}
+.rule b{display:block;color:var(--ink);font-size:13.5px}
+.cta{display:flex;align-items:center;gap:16px;animation:wordUp .9s .65s var(--ease) both}
+.cta small{color:var(--mute);font-size:12.5px;max-width:220px}
+.hero{position:relative;height:min(78vh,640px);display:grid;place-items:center}
+.orbit{position:absolute;inset:6%;border-radius:50%;border:1px dashed rgba(28,26,23,.12);animation:spin 80s linear infinite}
+.orbit.o2{inset:20%;animation-duration:60s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orbit .bd{position:absolute;width:62px;height:62px;animation:spin 80s linear infinite reverse}
+.orbit.o2 .bd{animation-duration:60s;animation-direction:normal}
+.stage-card{position:relative;width:min(380px,80%);aspect-ratio:1;border-radius:44px;background:linear-gradient(160deg,#fff,#FBF6F1);box-shadow:var(--sh3);display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
+.stage-card:before{content:'';position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 70%,rgba(217,119,87,.16),transparent 70%)}
+.stage-card .podium{position:absolute;bottom:16%;width:58%;height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(28,26,23,.18),transparent)}
+.float-node{position:absolute;display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh2);font:600 12.5px var(--mono);animation:bob 5s ease-in-out infinite}
+.float-node i{width:8px;height:8px;border-radius:50%}
+@keyframes bob{50%{transform:translateY(-10px)}}
+
+/* ---------- the graph buddy (pencil art) ---------- */
+.clawd{display:block;overflow:visible}
+.clawd *{transform-box:fill-box}
+.clawd .cb{transform-origin:50% 100%;animation:breathe 3.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scaleY(1.025) scaleX(.99)}}
+.clawd .eyeN{transform-origin:50% 50%;animation:blink 4.6s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.clawd .eyeH,.clawd .eyeS,.clawd .tear,.clawd .mouthS,.clawd .mouthF{opacity:0;transition:opacity .2s}
+.clawd .eyeN,.clawd .mouthN{transition:opacity .2s}
+.clawd.happy .eyeN,.clawd.happy .mouthN{opacity:0}.clawd.happy .eyeH,.clawd.happy .mouthS{opacity:1}
+.clawd.sad .eyeN,.clawd.sad .mouthN{opacity:0}.clawd.sad .eyeS,.clawd.sad .tear,.clawd.sad .mouthF{opacity:1}
+.clawd.happy .cb{animation:hopC .7s var(--spring) 2}
+@keyframes hopC{30%{transform:translateY(-12%) scaleY(1.04)}60%{transform:translateY(0) scaleY(.95)}}
+.clawd.sad .cb{animation:sag 1.2s ease both}@keyframes sag{to{transform:translateY(3%) scaleY(.97)}}
+.clawd .armL{transform-origin:100% 0}.clawd .armR{transform-origin:0 0}
+.clawd .armL{animation:armL 3.2s ease-in-out infinite}.clawd .armR{animation:armR 3.2s ease-in-out infinite}
+@keyframes armL{50%{transform:rotate(6deg)}}@keyframes armR{50%{transform:rotate(-6deg)}}
+.clawd.happy .armL{animation:waveL .32s ease-in-out 5 alternate}.clawd.happy .armR{animation:waveR .32s ease-in-out 5 alternate}
+@keyframes waveL{from{transform:rotate(10deg)}to{transform:rotate(58deg)}}@keyframes waveR{from{transform:rotate(-10deg)}to{transform:rotate(-58deg)}}
+.clawd.sad .armL{transform:rotate(-22deg);animation:none}.clawd.sad .armR{transform:rotate(22deg);animation:none}
+.clawd .ant{transform-origin:50% 100%;animation:ant 2.4s ease-in-out infinite}@keyframes ant{50%{transform:rotate(9deg)}}
+.clawd .legs g{transform-origin:50% 0}
+.clawd.walk .lg1{animation:legw .42s ease-in-out infinite alternate}.clawd.walk .lg2{animation:legw .42s ease-in-out .21s infinite alternate}
+@keyframes legw{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.clawd.walk .cb{animation:bobw .42s ease-in-out infinite alternate}@keyframes bobw{to{transform:translateY(-2.5%)}}
+.host{position:fixed;left:24px;bottom:18px;z-index:6;display:flex;align-items:flex-end;gap:10px;pointer-events:none}
+.host .cw{width:122px;filter:drop-shadow(0 10px 14px rgba(28,26,23,.16))}
+.bubble{max-width:250px;padding:11px 15px;border-radius:18px 18px 18px 6px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh2);font:500 14px/1.4 var(--sans);color:var(--ink);margin-bottom:58px;animation:pop .5s var(--spring) both;transform-origin:0 100%}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateY(10px)}}
+
+/* ---------- HUD ---------- */
+.hud{position:relative;z-index:5;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;align-items:center;gap:22px;padding:16px 26px 0}
+.hud .rd{display:flex;align-items:center;gap:12px}
+.hud .rd .mk{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--hue);color:#fff;box-shadow:0 8px 18px -6px var(--hue)}
+.hud .rd .mk svg{width:19px;height:19px}
+.hud .rd small{display:block;font:700 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.hud .rd b{font:700 15px var(--head);letter-spacing:-.01em;display:block;max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{display:flex;gap:4px;justify-content:center;align-items:center;min-width:0}
+.track .grp{display:flex;gap:3px;padding:5px 6px;border-radius:99px;background:rgba(255,255,255,.7);border:1px solid var(--line)}
+.track{overflow:hidden}.track i{width:clamp(6px,.62vw,10px);height:7px;border-radius:99px;background:rgba(28,26,23,.1);transition:background .4s,transform .4s var(--spring)}
+.track i.ok{background:var(--good)}.track i.no{background:var(--bad)}.track i.now{background:var(--ink);transform:scaleY(1.5);animation:nowp 1.4s ease-in-out infinite}
+.track i.cd{background:rgba(226,160,49,.3)}.track i.cd.ok{background:var(--gold)}.track i.cd.no{background:var(--bad)}
+@keyframes nowp{50%{opacity:.45}}
+.stats{display:flex;align-items:center;gap:10px}
+.stat{display:flex;align-items:center;gap:9px;height:44px;padding:0 14px 0 10px;border-radius:14px;background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:var(--sh1);backdrop-filter:blur(10px)}
+.stat .ic{width:26px;height:26px;border-radius:9px;display:grid;place-items:center}.stat .ic svg{width:15px;height:15px}
+.stat small{display:block;font:700 9.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);line-height:1}
+.stat b{font:700 17px/1.15 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat.streak .ic{background:var(--goldbg);color:var(--gold)}.stat.streak.hot{border-color:rgba(226,160,49,.45);box-shadow:0 0 0 4px rgba(226,160,49,.1),var(--sh1)}
+.stat.streak.hot .ic{animation:flame .5s ease-in-out infinite alternate}@keyframes flame{to{transform:scale(1.15) rotate(-6deg)}}
+.stat.score .ic{background:var(--claybg);color:var(--clay2)}
+.stat.rank .bdg{width:30px;height:30px}
+.stat.shield .ic{background:var(--goodbg);color:var(--good)}.stat.shield.w1 .ic,.stat.shield.w2 .ic{background:var(--goldbg);color:var(--gold)}.stat.shield.w3 .ic{background:var(--badbg);color:var(--bad)}
+.iconbtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:var(--sh1);color:var(--ink2)}.iconbtn svg{width:18px;height:18px}
+.fly{position:fixed;z-index:30;font:800 24px var(--head);color:var(--good);pointer-events:none;text-shadow:0 6px 16px rgba(30,155,106,.3)}
+
+/* ---------- the question card ---------- */
+.qwrap{flex:1;min-height:0;display:grid;place-items:center;padding:18px 26px 26px;overflow:auto}
+.qcard{position:relative;width:min(1080px,100%);border-radius:30px;background:rgba(255,255,255,.92);border:1px solid var(--line);box-shadow:var(--sh3);backdrop-filter:blur(14px);padding:30px 34px 26px;animation:cardIn .75s var(--ease) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.97);filter:blur(8px)}}
+.qcard:before{content:'';position:absolute;left:34px;right:34px;top:0;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,var(--hue),transparent)}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.qhead .kind{background:color-mix(in srgb,var(--hue) 11%,#fff);border-color:color-mix(in srgb,var(--hue) 30%,transparent);color:color-mix(in srgb,var(--hue) 75%,#1C1A17)}
+.qhead .num{margin-left:auto;font:600 13px var(--sans);color:var(--mute)}.qhead .num b{color:var(--ink);font-variant-numeric:tabular-nums}
+.qp{font:650 clamp(20px,2.05vw,27px)/1.3 var(--head);letter-spacing:-.018em;margin:0 0 20px;max-width:900px;text-wrap:pretty}
+.qp code{font-size:.82em;padding:.06em .32em}
+.qbody{min-height:120px}
+.qfoot{display:flex;align-items:center;gap:14px;margin-top:22px;padding-top:18px;border-top:1px dashed var(--line2)}
+.qfoot .tip{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}.qfoot .tip kbd{font:600 11px var(--mono);padding:2px 7px;border-radius:6px;border:1px solid var(--line2);background:#fff;color:var(--ink2)}
+.qfoot .btn{margin-left:auto}
+.code{position:relative;margin:0 0 18px;padding:16px 18px;border-radius:18px;background:linear-gradient(180deg,#FDFBF7,#F8F5EF);border:1px solid var(--line);font:500 14px/1.75 var(--mono);color:#2B2824;white-space:pre;overflow:auto;font-variant-ligatures:none;box-shadow:inset 0 1px 0 #fff}
+.code .k{color:#B4466E}.code .s{color:#3F7D45}.code .c{color:#9C9588;font-style:italic}.code .n{color:#B5651D}.code .f{color:#2F6FB0}
+
+/* options */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{position:relative;display:flex;align-items:center;gap:14px;min-height:72px;padding:14px 18px 14px 14px;border-radius:20px;text-align:left;background:#fff;border:1.5px solid var(--line2);box-shadow:var(--sh1);font:500 15.5px/1.4 var(--sans);transition:transform .35s var(--spring),border-color .25s,box-shadow .3s,background .25s;animation:optIn .6s var(--ease) both}
+.opt:nth-child(2){animation-delay:.06s}.opt:nth-child(3){animation-delay:.12s}.opt:nth-child(4){animation-delay:.18s}
+@keyframes optIn{from{opacity:0;transform:translateY(14px)}}
+.opt:hover{transform:translateY(-2px);border-color:rgba(28,26,23,.28);box-shadow:var(--sh2)}
+.opt .key{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font:700 13px var(--head);background:var(--bg);border:1px solid var(--line2);color:var(--ink2);transition:all .25s}
+.opt.mono span{font:500 14px/1.45 var(--mono)}
+.opt.big span{font:700 24px var(--head)}
+.opt.sel{border-color:var(--ink);background:linear-gradient(180deg,#fff,#FAF8F4);box-shadow:0 0 0 4px rgba(28,26,23,.07),var(--sh2)}
+.opt.sel .key{background:var(--ink);color:#fff;border-color:var(--ink)}
+.locked .opt{pointer-events:none}
+.opt.right{border-color:var(--good);background:var(--goodbg)}.opt.right .key{background:var(--good);border-color:var(--good);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .key{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* order */
+.olist{display:flex;flex-direction:column;gap:9px;max-width:620px}
+.oitem{display:flex;align-items:center;gap:12px;height:56px;padding:0 10px 0 12px;border-radius:16px;background:#fff;border:1.5px solid var(--line2);box-shadow:var(--sh1);font:600 15px var(--sans);cursor:grab;touch-action:none;transition:box-shadow .25s,border-color .25s}
+.oitem .no{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--bg);font:700 12.5px var(--mono);color:var(--mute)}
+.oitem .grip{margin-left:auto;display:flex;gap:4px}.oitem .grip button{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--mute)}.oitem .grip button:hover{background:var(--bg);color:var(--ink)}.oitem .grip svg{width:15px;height:15px}
+.oitem.drag{cursor:grabbing;box-shadow:var(--sh3);border-color:var(--ink);z-index:3;position:relative}
+
+/* tiles */
+.gap{display:inline-flex;align-items:center;justify-content:center;min-width:110px;height:30px;margin:0 2px;padding:0 10px;border-radius:9px;border:1.5px dashed rgba(217,119,87,.6);background:rgba(217,119,87,.06);vertical-align:middle;color:var(--clay2);font:600 13px var(--mono);cursor:pointer;transition:all .25s;position:relative;top:-1px}
+.gap.on{border-style:solid;border-color:var(--clay);box-shadow:0 0 0 4px rgba(217,119,87,.14)}
+.gap.full{border-style:solid;border-color:var(--ink);background:#fff;color:var(--ink);animation:snap .45s var(--spring)}
+@keyframes snap{from{transform:scale(.85)}}
+.bank{display:flex;flex-wrap:wrap;gap:10px;padding:14px;border-radius:18px;background:var(--lav);border:1px dashed var(--line2);min-height:64px}
+.tile{height:40px;padding:0 15px;border-radius:12px;background:#fff;border:1.5px solid var(--line2);box-shadow:var(--sh1);font:600 13.5px var(--mono);transition:transform .3s var(--spring),opacity .3s,border-color .2s;touch-action:none}
+.tile:hover{transform:translateY(-2px);border-color:rgba(28,26,23,.3)}.tile.used{opacity:.25;pointer-events:none;transform:scale(.94)}
+
+/* graphs: trace and wire */
+.gbox{position:relative;border-radius:22px;background:linear-gradient(180deg,#FDFCFA,#F7F5F0);border:1px solid var(--line);overflow:hidden}
+.gbox:before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(28,26,23,.08) 1px,transparent 1.2px);background-size:22px 22px;pointer-events:none}
+.gsvg{display:block;width:100%;height:auto;position:relative}
+.gsvg .e{fill:none;stroke:#B5AFA3;stroke-width:2}.gsvg .e.cond{stroke-dasharray:6 6}
+.gsvg .el{font:600 13px var(--sans);fill:var(--mute)}
+.gsvg .elb{fill:var(--bg2);stroke:var(--line2)}
+.gsvg .nd{cursor:pointer}
+.gsvg .nd rect{fill:#fff;stroke:#CFC9BD;stroke-width:1.5;transition:all .25s}
+.gsvg .nd text{font:600 16px var(--mono);fill:var(--ink);pointer-events:none}
+.gsvg .nd.term rect{fill:var(--ink);stroke:var(--ink)}.gsvg .nd.term text{fill:#fff;font-family:var(--sans);font-weight:700;letter-spacing:.06em;font-size:12.5px}
+.gsvg .nd:hover rect{stroke:var(--ink);filter:drop-shadow(0 6px 10px rgba(28,26,23,.12))}
+.gsvg .nd.pick rect{stroke:var(--clay);stroke-width:2.5}
+.gsvg .nd.src rect{stroke:var(--clay);stroke-width:3;filter:drop-shadow(0 0 10px rgba(217,119,87,.45))}
+.gsvg .badge circle{fill:var(--clay)}.gsvg .badge text{font:800 11px var(--sans);fill:#fff}
+.gsvg .we{fill:none;stroke:var(--ink);stroke-width:2.4;cursor:pointer;transition:stroke .2s}.gsvg .we:hover{stroke:var(--bad)}
+.gsvg .tp{fill:none;stroke:var(--clay);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1 0;filter:drop-shadow(0 4px 8px rgba(217,119,87,.35))}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;min-height:34px}
+.crumbs span{height:30px;padding:0 11px;border-radius:9px;display:inline-flex;align-items:center;background:#fff;border:1px solid var(--line2);font:600 12.5px var(--mono);animation:snap .4s var(--spring)}
+.crumbs i{color:var(--faint);font-style:normal}
+.crumbs .undo{margin-left:auto}
+.gsplit{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:16px;align-items:start}
+.gsplit .code{margin:0;font-size:13px}
+
+/* bug */
+.bugcode{padding:10px 0}
+.bugcode .ln{display:flex;gap:14px;padding:0 18px;cursor:pointer;border-left:3px solid transparent;transition:background .2s}
+.bugcode .ln i{width:20px;text-align:right;color:var(--faint);font-style:normal;user-select:none}
+.bugcode .ln:hover{background:rgba(28,26,23,.04)}
+.bugcode .ln.sel{background:rgba(220,75,75,.08);border-left-color:var(--bad)}
+.bugcode .ln.sel i{color:var(--bad);font-weight:700}
+
+/* sort */
+.sortg{display:grid;gap:14px}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:52px;padding:6px}
+.card{height:44px;padding:0 16px;border-radius:13px;background:#fff;border:1.5px solid var(--line2);box-shadow:var(--sh1);font:600 14px var(--sans);display:inline-flex;align-items:center;touch-action:none;transition:transform .3s var(--spring),border-color .2s,box-shadow .2s;animation:optIn .5s var(--ease) both}
+.card.code{font:600 13.5px var(--mono)}
+.card:hover{transform:translateY(-2px)}.card.sel{border-color:var(--ink);box-shadow:0 0 0 4px rgba(28,26,23,.08),var(--sh2)}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bin{min-height:190px;border-radius:22px;padding:14px;background:color-mix(in srgb,var(--c) 6%,#fff);border:2px dashed color-mix(in srgb,var(--c) 35%,transparent);transition:all .3s var(--ease);display:flex;flex-direction:column;gap:10px;cursor:pointer}
+.bin h4{margin:0 0 2px;display:flex;align-items:center;gap:8px;font:700 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 80%,#1C1A17)}
+.bin h4 i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.bin .in{display:flex;flex-wrap:wrap;gap:8px}
+.bin.hot{border-style:solid;background:color-mix(in srgb,var(--c) 11%,#fff);transform:scale(1.01)}
+
+/* match */
+.matchg{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:16px 90px}
+.mcol{display:flex;flex-direction:column;gap:10px}
+.mcol h4{margin:0 0 2px;font:700 11.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.mi{position:relative;min-height:52px;padding:10px 16px;border-radius:15px;background:#fff;border:1.5px solid var(--line2);box-shadow:var(--sh1);font:600 14.5px var(--sans);text-align:left;display:flex;align-items:center;transition:all .25s var(--ease);animation:optIn .5s var(--ease) both}
+.mi.mono{font:600 14px var(--mono)}
+.mi:hover{border-color:rgba(28,26,23,.3)}
+.mi.sel{border-color:var(--ink);box-shadow:0 0 0 4px rgba(28,26,23,.08)}
+.mi.paired{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 8%,#fff)}
+.mi .dotm{position:absolute;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#fff;border:2px solid var(--line2)}
+.mcol.l .mi .dotm{right:-7px}.mcol.r .mi .dotm{left:-7px}
+.mi.paired .dotm{background:var(--pc);border-color:var(--pc)}
+.mlines{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.mlines path{fill:none;stroke-width:2.5;stroke-linecap:round;animation:drawl .5s var(--ease) both}
+@keyframes drawl{from{stroke-dashoffset:400;stroke-dasharray:400}to{stroke-dasharray:400;stroke-dashoffset:0}}
+
+/* feedback */
+.verdict{position:absolute;inset:0;border-radius:30px;pointer-events:none;display:grid;place-items:center;z-index:4}
+.verdict .stamp{display:flex;flex-direction:column;align-items:center;gap:8px;animation:stamp .7s var(--spring) both}
+.verdict .ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 18px 40px -10px currentColor}
+.verdict .ring svg{width:46px;height:46px;stroke:#fff;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:drawv .5s .25s var(--ease) forwards}
+@keyframes drawv{to{stroke-dashoffset:0}}
+.verdict.ok .ring{background:radial-gradient(circle at 35% 30%,#3CC58B,#168A5B);color:rgba(30,155,106,.55)}
+.verdict.no .ring{background:radial-gradient(circle at 35% 30%,#F07272,#C93B3B);color:rgba(220,75,75,.5)}
+.verdict .vt{font:800 26px var(--head);letter-spacing:-.02em;padding:4px 16px;border-radius:12px;background:rgba(255,255,255,.92)}
+.verdict.ok .vt{color:var(--good)}.verdict.no .vt{color:var(--bad)}
+.verdict .vs{font:600 14px var(--sans);color:var(--ink2);background:rgba(255,255,255,.92);padding:3px 12px;border-radius:10px}
+@keyframes stamp{from{opacity:0;transform:scale(1.6) rotate(-8deg)}}
+.qcard.is-ok{border-color:rgba(30,155,106,.45);box-shadow:0 0 0 6px rgba(30,155,106,.08),var(--sh3)}
+.qcard.is-no{border-color:rgba(220,75,75,.45);animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.qcard.dim .qbody{filter:blur(1.5px) saturate(.6);opacity:.55;transition:all .5s}
+.qcard.dim .qp{opacity:.6}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--x),108vh) rotate(var(--r))}}
+
+/* ---------- round intro / summary ---------- */
+.center{flex:1;display:grid;place-items:center;padding:30px;overflow:auto}
+.rintro{text-align:center;max-width:820px}
+.rintro .big{font:800 clamp(120px,18vw,240px)/.8 var(--head);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--hue) 70%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--hue) 22%,transparent),transparent 80%);-webkit-background-clip:text;background-clip:text;animation:bigIn 1s var(--ease) both}
+@keyframes bigIn{from{opacity:0;transform:scale(.7);filter:blur(14px)}}
+.rintro .eyebrow{color:var(--hue);margin-top:-10px;animation:wordUp .8s .2s var(--ease) both}
+.rintro h2{margin:10px 0 10px;font:800 clamp(34px,4.6vw,60px)/1 var(--head);letter-spacing:-.035em;animation:wordUp .8s .3s var(--ease) both}
+.rintro p{font-size:17px;color:var(--ink2);margin:0 0 26px;animation:wordUp .8s .4s var(--ease) both}
+.rintro .kinds{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:30px;animation:wordUp .8s .5s var(--ease) both}
+.rintro .btn{animation:wordUp .8s .6s var(--ease) both}
+.sum{width:min(760px,100%);border-radius:32px;background:rgba(255,255,255,.92);border:1px solid var(--line);box-shadow:var(--sh3);padding:34px;display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center;animation:cardIn .7s var(--ease) both}
+.ringbox{position:relative;width:170px;height:170px}.ringbox svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringbox circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ringbox .rval{position:absolute;inset:0;display:grid;place-items:center;text-align:center}.ringbox .rval b{font:800 38px/1 var(--head);display:block}.ringbox .rval small{font-size:12px;color:var(--mute)}
+.sum h3{margin:6px 0 6px;font:800 34px/1.05 var(--head);letter-spacing:-.03em}
+.sum p{margin:0 0 18px;color:var(--ink2)}
+.sum .row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+
+/* rank-up */
+.rankup{position:fixed;inset:0;z-index:35;display:grid;place-items:center;background:rgba(249,249,246,.55);backdrop-filter:blur(8px);animation:fadeIn .4s both}
+@keyframes fadeIn{from{opacity:0}}
+.rankup .rb{text-align:center;animation:stamp .8s var(--spring) both}
+.rankup .bdg{width:170px;height:170px;filter:drop-shadow(0 24px 40px rgba(28,26,23,.25))}
+.rankup h3{margin:12px 0 4px;font:800 40px var(--head);letter-spacing:-.03em}.rankup p{margin:0;color:var(--ink2)}
+.rays{position:absolute;width:520px;height:520px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(226,160,49,.14) 0 8deg,transparent 8deg 20deg);animation:spin 18s linear infinite;mask-image:radial-gradient(circle,#000 30%,transparent 70%)}
+
+/* ---------- warnings ---------- */
+.guard{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(28,26,23,.42);backdrop-filter:blur(14px) saturate(.8);animation:fadeIn .3s both}
+.gcard{width:min(520px,92vw);border-radius:30px;background:#fff;box-shadow:var(--sh3);padding:34px;text-align:center;animation:cardIn .55s var(--spring) both}
+.gcard .gi{width:76px;height:76px;margin:0 auto 14px;border-radius:24px;display:grid;place-items:center;background:var(--goldbg);color:var(--gold)}.gcard .gi svg{width:38px;height:38px}
+.gcard.last .gi{background:var(--badbg);color:var(--bad)}
+.gcard h3{margin:0 0 8px;font:800 28px var(--head);letter-spacing:-.025em}.gcard p{margin:0 0 20px;color:var(--ink2)}
+.pips{display:flex;justify-content:center;gap:8px;margin-bottom:22px}.pips i{width:42px;height:8px;border-radius:99px;background:rgba(28,26,23,.1)}.pips i.on{background:var(--gold)}.gcard.last .pips i.on{background:var(--bad)}
+
+/* ---------- coding lab ---------- */
+.lab{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;padding:16px 26px 24px}
+.lpane{min-height:0;display:flex;flex-direction:column;gap:14px}
+.lcard{border-radius:26px;background:rgba(255,255,255,.92);border:1px solid var(--line);box-shadow:var(--sh2);overflow:hidden}
+.mbrief{padding:20px 22px}
+.mbrief .mt{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mbrief h3{margin:0;font:800 23px var(--head);letter-spacing:-.02em}
+.mbrief p{margin:0;color:var(--ink2);font-size:15px}
+.msteps{display:flex;gap:6px;margin-left:auto}.msteps i{width:26px;height:6px;border-radius:99px;background:rgba(28,26,23,.1)}.msteps i.on{background:var(--ink)}.msteps i.done{background:var(--gold)}
+.scn{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.sbox{position:relative;flex:1;min-height:220px;background:#FBF9F5}
+.scn .lsvg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.lsvg .mv{transition:transform .9s cubic-bezier(.45,.05,.3,1),opacity .4s}
+.lsvg #rk{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1.3s cubic-bezier(.55,0,.75,.2)}
+.lsvg #fuelbar{transition:height .8s,y .8s}.lsvg #hose,.lsvg #fl,.lsvg #sm,.lsvg #boom,.lsvg #pc,.lsvg #sign,.lsvg #bx,.lsvg #cl,.lsvg #sun,.lsvg #dq{transition:opacity .35s}
+.lsvg #drs{transform-box:fill-box;transform-origin:50% 50%}.lsvg #drs.spin{animation:dspin .8s linear infinite}@keyframes dspin{to{transform:rotate(360deg)}}
+.lsvg .rot{transform-box:fill-box;transform-origin:50% 50%;animation:rot .18s linear infinite}@keyframes rot{50%{transform:scaleX(.3)}}
+.cdt{font:800 34px var(--head);fill:var(--ink)}.lbt{font:600 11px var(--mono);fill:var(--ink)}.lbt.w{fill:#fff}.boomt{font-size:44px}.moodt{font-size:20px}
+.lboard{position:absolute;right:12px;top:12px;min-width:170px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.92);border:1px solid var(--line);box-shadow:var(--sh1);font:500 12px var(--mono)}
+.lboard .lbh{font:700 10.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.lbr{display:flex;justify-content:space-between;gap:12px;padding:2px 0;color:var(--faint)}.lbr b{color:var(--ink2);font-weight:600}.lbr.full span{color:var(--good);font-weight:600}
+.lstrip{padding:12px 16px;border-top:1px solid var(--line);background:var(--bg2)}
+.lpt{font:600 12px var(--mono)}.la{fill:none;stroke:#1C1A17;stroke-width:1.6}.la.back{stroke:var(--bad);stroke-dasharray:5 4}.idle{opacity:.45}
+.lres{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:3}
+.lwin{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 26px;border-radius:20px;background:rgba(255,255,255,.95);box-shadow:var(--sh3);animation:stamp .6s var(--spring) both;cursor:pointer;text-align:center}
+.lwin b{font:800 24px var(--head);color:var(--good)}.lwin.crash b{color:var(--clay2)}.lwin span{font-size:13px;color:var(--mute)}.lwin em{font-style:normal;font:700 14px var(--head);color:var(--gold)}
+.edc{flex:1;min-height:0;display:flex;flex-direction:column}
+.edtab{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);font:600 12.5px var(--mono);color:var(--mute)}.edtab i{width:8px;height:8px;border-radius:50%;background:var(--clay)}
+.edtab .sim{margin-left:auto;font:500 11.5px var(--sans);color:var(--faint)}
+.edscroll{flex:1;min-height:0;overflow:auto;background:linear-gradient(180deg,#FDFBF7,#FAF7F1)}
+.edw{display:grid;grid-template-columns:38px minmax(0,1fr);font:500 13.5px/1.75 var(--mono);font-variant-ligatures:none}
+.gut{padding:14px 10px 40px 0;text-align:right;color:#C4BDB0;user-select:none}.gut span{display:block}.gut span.err{color:var(--bad);font-weight:700}
+.edin{position:relative;min-width:0;overflow-x:auto}
+.edh,.edt{margin:0;padding:14px 16px 40px 8px;font:inherit;line-height:inherit;white-space:pre;tab-size:4;border:0;letter-spacing:0;font-variant-ligatures:none}
+.edh{display:block;width:max-content;min-width:100%;color:#2B2824;pointer-events:none}
+.edt{position:absolute;left:0;top:0;color:transparent;background:transparent;caret-color:var(--clay2);resize:none;outline:none;overflow:hidden;user-select:text}
+.edt::selection{background:rgba(217,119,87,.25)}
+.el2{display:inline-block;min-width:100%;border-radius:4px}.el2.eb{background:rgba(217,119,87,.1)}.el2.err{background:rgba(220,75,75,.12);box-shadow:inset 3px 0 0 var(--bad)}
+.edh .k{color:#B4466E}.edh .s{color:#3F7D45}.edh .c{color:#9C9588;font-style:italic}
+.cons{max-height:120px;min-height:46px;overflow:auto;padding:10px 18px;border-top:1px solid var(--line);font:500 12.5px/1.6 var(--mono);color:var(--ink2);white-space:pre-wrap;background:#fff}
+.cons .d{color:var(--faint)}.cons .o{color:var(--good)}.cons .e{color:var(--bad)}
+.lnote{padding:12px 18px;border-top:1px solid var(--line);font-size:14px;color:var(--ink2);background:var(--bg2);animation:optIn .4s var(--ease) both}
+.lnote.bad{background:var(--badbg);color:#7A2626}.lnote.hint{background:var(--goldbg);color:#6B4A0E}
+.lnote:before{display:block;font:700 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
+.lnote.bad:before{content:'Not yet';color:var(--bad)}.lnote.hint:before{content:'Hint';color:var(--gold)}
+.lbtns{display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid var(--line);background:#fff}
+.lbtns .btn{height:44px;padding:0 18px;font-size:14.5px;border-radius:13px}
+.lbtns .pts{margin-left:auto;font:600 12.5px var(--sans);color:var(--mute)}.lbtns .pts b{color:var(--gold);font:800 15px var(--head)}
+
+/* ---------- results ---------- */
+.res{flex:1;overflow:auto;padding:4vh 6vw 6vh}
+.rhero{display:grid;grid-template-columns:auto 1fr auto;gap:34px;align-items:center;margin-bottom:28px;animation:cardIn .8s var(--ease) both}
+.rhero .bdg{width:150px;height:150px;filter:drop-shadow(0 20px 34px rgba(28,26,23,.22))}
+.rhero h1{margin:4px 0 6px;font:800 clamp(38px,4.8vw,64px)/1 var(--head);letter-spacing:-.04em}
+.rhero p{margin:0;color:var(--ink2);font-size:16px}
+.rhero .tot{text-align:right}.rhero .tot b{display:block;font:800 64px/1 var(--head);letter-spacing:-.04em;font-variant-numeric:tabular-nums}.rhero .tot small{color:var(--mute)}
+.ended{display:inline-flex;margin-top:10px;padding:6px 12px;border-radius:10px;background:var(--badbg);color:var(--bad);font:600 13px var(--sans)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px}
+.kpi{padding:18px;border-radius:22px;background:rgba(255,255,255,.9);border:1px solid var(--line);box-shadow:var(--sh1);animation:cardIn .7s var(--ease) both}
+.kpi small{font:700 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}.kpi b{display:block;margin-top:6px;font:800 30px/1 var(--head);letter-spacing:-.02em}
+.rgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-bottom:22px}
+.panel{padding:22px;border-radius:26px;background:rgba(255,255,255,.92);border:1px solid var(--line);box-shadow:var(--sh2)}
+.panel h4{margin:0 0 14px;font:700 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.bar{display:grid;grid-template-columns:200px 1fr 60px;align-items:center;gap:12px;margin-bottom:12px;font-size:14px}
+.bar .tr{height:12px;border-radius:99px;background:rgba(28,26,23,.07);overflow:hidden}.bar .tr i{display:block;height:100%;border-radius:99px;background:var(--c);width:0;transition:width 1.2s var(--ease)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.review{display:grid;gap:8px}
+.rv{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:start;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.rv .st{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font:800 13px var(--head)}.rv .st.ok{background:var(--good)}.rv .st.no{background:var(--bad)}.rv .st.na{background:var(--faint)}
+.rv .q{font-size:14px}.rv .q b{font-weight:600}.rv .a{margin-top:4px;font-size:13px;color:var(--ink2)}.rv .a code{font-size:.85em}
+.rv .k{font:600 11.5px var(--sans);color:var(--mute);white-space:nowrap}
+.racts{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+@media (max-width:1100px){.land{grid-template-columns:1fr}.hero{display:none}.kpis{grid-template-columns:repeat(3,1fr)}.rgrid{grid-template-columns:1fr}.lab{grid-template-columns:1fr;overflow:auto}.opts{grid-template-columns:1fr}.gsplit{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* code reference drawer */
+.refbtn{height:44px;padding:0 14px;border-radius:14px;font-size:14px;gap:7px}
+.refw{position:fixed;inset:0;z-index:45}
+.refbg{position:absolute;inset:0;background:rgba(28,26,23,.22);backdrop-filter:blur(3px);animation:fadeIn .3s both}
+.refp{position:absolute;right:14px;top:14px;bottom:14px;width:min(760px,94vw);display:flex;flex-direction:column;border-radius:26px;background:rgba(255,255,255,.97);border:1px solid var(--line);box-shadow:var(--sh3);animation:refIn .5s var(--ease) both;overflow:hidden}
+@keyframes refIn{from{transform:translateX(40px);opacity:0}}
+.refw.out .refp{animation:refOut .3s var(--ease) both}.refw.out .refbg{animation:fadeIn .3s reverse both}@keyframes refOut{to{transform:translateX(40px);opacity:0}}
+.refh{display:flex;align-items:flex-start;gap:16px;padding:22px 24px 16px;border-bottom:1px solid var(--line)}
+.refh h3{margin:6px 0 4px;font:800 22px var(--head);letter-spacing:-.02em}.refh p{margin:0;font-size:13.5px;color:var(--mute)}.refh .iconbtn{margin-left:auto;flex:none}
+.refb{flex:1;overflow:auto;padding:8px 24px 24px}
+.refb h4{margin:18px 0 8px;font:700 11.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.refb .code{font-size:13px;margin:0;user-select:none}
+.rl{display:inline}
+.mask{display:inline-block;height:1.25em;vertical-align:middle;border-radius:6px;background:repeating-linear-gradient(135deg,rgba(28,26,23,.07) 0 6px,rgba(28,26,23,.12) 6px 12px);color:var(--mute);font:600 10.5px/1.25em var(--sans);letter-spacing:.06em;text-transform:uppercase;text-align:center;filter:none}
+.refchip{cursor:pointer;color:var(--ink);border-color:var(--line2);transition:all .25s var(--ease)}.refchip:hover{border-color:var(--ink);transform:translateY(-1px);box-shadow:var(--sh2)}
+.rule.wide{grid-column:1/-1}
+.kbdish{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;margin:0 2px;border-radius:8px;border:1px solid var(--line2);background:#fff;font:600 12.5px var(--sans);color:var(--ink);vertical-align:1px}.kbdish svg{width:13px;height:13px}
+.refchip.pulse{border-color:var(--clay);color:var(--clay2);animation:refpulse 1.6s ease-out infinite}
+@keyframes refpulse{0%{box-shadow:0 0 0 0 rgba(217,119,87,.45)}70%{box-shadow:0 0 0 12px rgba(217,119,87,0)}100%{box-shadow:0 0 0 0 rgba(217,119,87,0)}}
+
+/* first-question tour */
+#tour{position:fixed;inset:0;z-index:70}.tour-block{position:absolute;inset:0;cursor:pointer}
+.tour-spot{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(249,249,246,.84),0 0 0 3px var(--clay),0 0 30px 4px rgba(217,119,87,.35);transition:all .35s var(--ease);pointer-events:none}
+.tour-tip{position:fixed;width:min(330px,calc(100vw - 32px));background:#1C1A17;color:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 18px 50px rgba(28,26,23,.3);transition:top .35s var(--ease),left .35s var(--ease);animation:pop .45s var(--spring) both}
+.tour-count{font:800 11px var(--sans);letter-spacing:.12em;color:#F0A98C}
+.tour-tip p{margin:5px 0 14px;font:600 15px/1.45 var(--sans)}
+.tour-btns{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#tSkip{color:#B9B3A7;font:700 13px var(--sans);padding:4px}#tSkip:hover{color:#fff}
+#tNext{height:40px;padding:0 18px;border-radius:12px;font-size:14px;background:#fff;color:#1C1A17;box-shadow:none}
+.tour-arrow{position:fixed;font-size:22px;line-height:1;color:var(--clay);pointer-events:none;transform:translateX(-50%);transition:top .35s var(--ease),left .35s var(--ease);text-shadow:0 2px 6px rgba(217,119,87,.4)}
+.tour-arrow.up{animation:bobUp .9s ease-in-out infinite}.tour-arrow.down{animation:bobDown .9s ease-in-out infinite}
+@keyframes bobUp{50%{margin-top:-8px}}@keyframes bobDown{50%{margin-top:8px}}
+.matchg.settled .mi{animation:none}
+.mlines path{stroke-width:2.6}
+
+/* moving picture behind each question */
+.motif{position:absolute;inset:0;z-index:0;pointer-events:none;color:var(--hue);opacity:.6;animation:fadeIn 1s both}
+.motif svg{width:100%;height:100%}
+.motif .mn{fill:#fff;stroke:currentColor;stroke-width:2;opacity:.75}.motif .me{fill:none;stroke:currentColor;stroke-width:2;opacity:.45;stroke-linecap:round}
+.motif .md{fill:currentColor;filter:drop-shadow(0 0 6px currentColor)}.motif .mdd{fill:currentColor;opacity:.5}
+.motif .mt{font:600 12px var(--mono);fill:currentColor;text-anchor:middle;opacity:.8}
+.motif .mp rect{fill:currentColor;opacity:.75}.motif .mring{fill:#fff;stroke:currentColor;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:mpulse 2.5s ease-out infinite}
+@keyframes mpulse{0%{stroke-opacity:.9;transform:scale(1)}70%{stroke-opacity:0;transform:scale(1.7)}100%{stroke-opacity:0;transform:scale(1.7)}}
+.motif .mpg{fill:rgba(255,255,255,.75);stroke:currentColor;stroke-width:1.6;opacity:.8}
+.motif .mln{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;opacity:.55;stroke-dasharray:100;stroke-dashoffset:100;animation:mdraw 5.4s ease-in-out infinite}
+@keyframes mdraw{0%{stroke-dashoffset:100}25%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.motif .mty{fill:currentColor;opacity:.45;transform-box:fill-box;transform-origin:0 50%;animation:mtype 3s steps(8) infinite}
+@keyframes mtype{0%{transform:scaleX(0)}40%,100%{transform:scaleX(1)}}
+.motif .mcur{fill:currentColor;animation:blinkc 1s steps(2) infinite}@keyframes blinkc{50%{opacity:0}}
+.motif .mbar{fill:currentColor;opacity:.5;transform-box:fill-box;transform-origin:center;animation:mwave 1.1s ease-in-out infinite alternate}
+@keyframes mwave{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+.motif .mk{font:600 13px var(--mono);fill:currentColor;opacity:.8}.motif .mval{fill:currentColor;opacity:.4}
+.motif .mkv{animation:mkv 4.4s ease-in-out infinite;opacity:.15}@keyframes mkv{0%,100%{opacity:.15}20%,40%{opacity:1}}
+.qwrap{position:relative;z-index:1}
+.track i.done{background:var(--ink)}
+.stat.prog .ic{background:var(--claybg);color:var(--clay2)}
+.qcard.sent{animation:cardOut .45s var(--ease) forwards}@keyframes cardOut{to{opacity:0;transform:translateY(-18px) scale(.98);filter:blur(4px)}}
+#lock.done{background:linear-gradient(180deg,#3B3732,#25221E)}
+
+/* hints in the coding missions: ask first, then point at the lines */
+.el2.hl{background:rgba(226,160,49,.2);box-shadow:inset 3px 0 0 var(--gold);animation:hlPulse 1.6s ease-in-out infinite}
+@keyframes hlPulse{50%{background:rgba(226,160,49,.07)}}
+#lhint small{font:600 11px var(--mono);color:var(--clay);margin-left:2px}#lhint:disabled{opacity:.45;cursor:default}
+.hintm{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px}
+.hintm .hbg{position:absolute;inset:0;background:rgba(28,26,23,.3);backdrop-filter:blur(6px);animation:fadeIn .3s both}
+.hintm .hcard{position:relative;width:min(460px,100%);padding:28px 28px 22px;border-radius:26px;background:#FFFEFB;border:1px solid var(--line);box-shadow:var(--sh3);text-align:center;animation:cardIn .5s var(--spring) both}
+.hintm .hic{width:52px;height:52px;margin:0 auto 12px;border-radius:16px;display:grid;place-items:center;background:var(--goldbg);color:var(--gold)}.hintm .hic.warn{background:var(--claybg);color:var(--clay)}.hintm .hic svg{width:24px;height:24px}
+.hintm h3{margin:0 0 6px;font:700 22px var(--head);letter-spacing:-.02em;color:var(--ink)}
+.hintm p{margin:0;color:var(--ink2);font-size:15px;line-height:1.55}
+.hintm .htx{text-align:left;padding:14px 16px;border-radius:16px;background:var(--goldbg);margin-top:6px}
+.hintm .htx code{white-space:nowrap;font:500 13px var(--mono);background:rgba(255,255,255,.75);padding:1px 5px;border-radius:5px}
+.hintm .hwhere{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:13.5px;color:var(--mute)}.hintm .hwhere i{width:22px;height:12px;border-radius:3px;background:rgba(226,160,49,.25);box-shadow:inset 3px 0 0 var(--gold)}
+.hintm .hpts{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 4px;font:700 26px var(--head);color:var(--ink)}
+.hintm .hpts span{color:var(--faint);text-decoration:line-through;text-decoration-thickness:2px}.hintm .hpts b{color:var(--clay)}.hintm .hpts svg{width:18px;height:18px;color:var(--mute)}
+.hintm .hpts small{flex-basis:100%;font:500 12.5px var(--sans);color:var(--mute);margin-top:-6px}
+.hintm .hpts{flex-wrap:wrap}
+.hintm .hrow{display:flex;gap:10px;justify-content:center;margin-top:18px}
+</style></head>
+<body>
+<script>/* ===== LangGraph League: the question bank (30 questions from the 5 decks, asked in one mixed run) =====
+   For every type, the data lists the correct answer as written; the app shuffles what the student sees.
+   bg names the moving picture behind the question: graph, branch, loop, pause, memory, term, wave or state. */
+const ROUNDS=[
+ {id:'intro',n:1,title:'Introduction to LangGraph',short:'LangGraph basics',hue:'#E9A23B',icon:'graph'},
+ {id:'cc1',n:2,title:'Building Claude Code · Part 1',short:'LLM + tools',hue:'#D97757',icon:'tools'},
+ {id:'cc2',n:3,title:'Building Claude Code · Part 2',short:'Ask first + memory',hue:'#7C6FD6',icon:'shield'},
+ {id:'cc3',n:4,title:'Building Claude Code · Part 3',short:'The CLI',hue:'#2F9E8F',icon:'term'},
+ {id:'voice',n:5,title:'Building a Voice Agent',short:'Voice in',hue:'#E36A8C',icon:'mic'}];
+
+const QS=[
+/* ---------------- Introduction to LangGraph: state, nodes, edges, conditional edges, compile ---------------- */
+{r:'intro',bg:'graph',type:'order',prompt:'Put the steps to build and run a graph in order.',
+ items:['Define the state','Create the StateGraph','Add the nodes','Add the edges','Compile','Run']},
+{r:'intro',bg:'state',type:'match',prompt:'Match each part of a LangGraph workflow to what it does.',left:'Part',right:'What it does',
+ pairs:[['State','The shared information the graph carries while it runs'],['Node','A Python function that does one step'],['Edge','Decides which node runs next'],['Conditional edge','Picks the next node based on the state'],['compile()','Turns the builder into a graph that can run']]},
+{r:'intro',bg:'state',type:'tiles',prompt:'Complete this node so it reads the skill from the state and returns only what it changed.',
+ code:'def find_demand(state: State):\n    skill = {{0}}\n\n    query = f"industry demand for {skill} skills in India"\n    research = skill_demand_tool.invoke({"query": query})\n\n    prompt = (f"Research: {research} In 3 short lines, "\n              f"summarize the industry demand for {skill}.")\n    msg = model.invoke(prompt)\n\n    return {{1}}',
+ tiles:['state["skill"]','state.skill','{"demand": msg.text}','msg.text','{"skill": msg.text}'],answer:[0,2]},
+{r:'intro',bg:'branch',type:'tiles',prompt:'Fill the gaps so a skill with too few openings goes to <code>find_related_skill</code>.',
+ code:'builder.add_conditional_edges({{0}}, {{1}},\n    {"Pass": {{2}}, "Fail": {{3}}})',
+ tiles:['"get_jobs"','check_job_count','check_job_count()','"generate_response"','"find_related_skill"','"find_demand"'],answer:[0,1,3,4]},
+{r:'intro',bg:'branch',type:'trace',prompt:'“Data Science” has <b>exactly 5</b> openings. Tap the nodes in the order they run.',
+ code:'MIN_JOBS = 5\n\ndef check_job_count(state: State):\n    skill = state["skill"]\n    count = len(state["jobs"][skill])\n    if count < MIN_JOBS:\n        return "Fail"\n    return "Pass"',
+ graph:{w:900,h:250,nodes:{START:[60,150],find_demand:[215,150],get_jobs:[380,150],find_related_skill:[560,58],generate_response:[640,190],END:[835,150]},
+  edges:[['START','find_demand'],['find_demand','get_jobs'],['get_jobs','generate_response','Pass'],['get_jobs','find_related_skill','Fail'],['find_related_skill','generate_response'],['generate_response','END']]},
+ answer:['START','find_demand','get_jobs','generate_response','END']},
+{r:'intro',bg:'graph',type:'mcq',prompt:'If a builder with <code>START → find_demand → END</code> also gets <code>builder.add_edge("find_demand", "get_jobs")</code> on the <b>same</b> builder, what runs after <code>find_demand</code>?',
+ options:['Both END and get_jobs','Only get_jobs, because the new edge replaces the old one','Only END, because the first edge is kept','Nothing, because compile() rejects the extra edge']},
+{r:'intro',bg:'graph',type:'bug',prompt:'This code stops with an error. Tap the line that causes it.',
+ lines:['builder = StateGraph(State)','builder.add_node("find_demand", find_demand)','builder.add_node("get_jobs", get_jobs)','builder.add_edge(START, "find_demand")','builder.add_edge("find_demand", "get_jobs")','builder.add_edge("get_jobs", END)','state = builder.invoke({"skill": "Python"})'],answer:6},
+{r:'intro',bg:'branch',type:'sort',prompt:'Is each line about a workflow or an agent?',bins:['Workflow','Agent'],
+ items:[['The code controls the execution flow',0],['Moves between steps using predefined connections',0],['More predictable and controlled',0],['The LLM decides which tools to call and when',1],['Chooses its next action from the task and tool results',1],['More flexible and autonomous',1]]},
+{r:'intro',bg:'graph',type:'sort',prompt:'Which framework fits each job better?',bins:['LangChain','LangGraph'],
+ items:[['Simple RAG pipeline',0],['Prompts and chains',0],['Retrievers and embeddings',0],['Pause and resume',1],['Human-in-the-loop',1],['Loops and conditional workflows',1]]},
+
+/* ---------------- Building Claude Code, Part 1: the agent loop ---------------- */
+{r:'cc1',bg:'loop',type:'wire',prompt:'Draw the edges of our agent loop: the LLM either asks for tools or finishes, and tool results go back to the LLM.',
+ graph:{w:760,h:300,nodes:{START:[90,150],llm:[330,150],tools:[590,240],END:[590,60]}},
+ answer:[['START','llm'],['llm','tools'],['llm','END'],['tools','llm']]},
+{r:'cc1',bg:'loop',type:'trace',prompt:'The LLM asks for <code>read_file</code> once, reads the result, and then replies with no tool call. Tap the nodes in the order they run.',
+ graph:{w:760,h:290,nodes:{START:[80,150],llm:[300,150],tools:[540,245],END:[640,70]},
+  edges:[['START','llm'],['llm','tools','tool calls'],['llm','END','no tool calls'],['tools','llm']]},
+ answer:['START','llm','tools','llm','END']},
+{r:'cc1',bg:'loop',type:'match',prompt:'Match each piece of our agent to its job.',left:'Piece',right:'Its job',
+ pairs:[['bind_tools()','Tells the LLM each tool’s name, description and inputs'],['ToolNode','Runs the tools the LLM asked for'],['route()','Picks the next node after llm'],['handle_tool_errors=True','Sends a tool’s error back to the LLM instead of crashing'],['SystemMessage','Carries our rules, sent before the conversation']]},
+{r:'cc1',bg:'state',type:'sort',prompt:'Does each line describe our own TypedDict state or MessagesState?',bins:['Our own TypedDict','MessagesState'],
+ items:[['We choose keys like skill and jobs',0],['A new value overwrites the old one',0],['The state of the SkillMap workflow',0],['It has one key: messages',1],['New messages are appended',1],['The state of our Claude Code',1]]},
+{r:'cc1',bg:'term',type:'mcq',prompt:'<code>glob_search</code> returns <code>/utils/calculator.py</code>. The agent then calls <code>read_file("/utils/calculator.py")</code>. What happens?',
+ options:['Access is denied, because read_file reads “/” as the computer’s root','It works, because both tools read “/” as my_project','read_file creates an empty file at that path','glob_search removes the “/” before read_file runs']},
+{r:'cc1',bg:'term',type:'bug',prompt:'Tap the line that lets <code>../secret.txt</code> escape the workspace.',
+ lines:['@tool','def edit_file(file_path: str, old_text: str, new_text: str) -> str:','    """Replace old_text with new_text in a file."""','    p = (WORKDIR / file_path).resolve()','    if p.is_relative_to(WORKDIR):','        return f"Error: {file_path} is outside the workspace."','    if not p.is_file():','        return f"Error: {file_path} does not exist."'],answer:4},
+
+/* ---------------- Building Claude Code, Part 2: human-in-the-loop and memory ---------------- */
+{r:'cc2',bg:'pause',type:'order',prompt:'The LLM asks for <code>edit_file</code>, and we allow it. Put the steps in order.',
+ items:['The LLM asks for edit_file','route() sends the reply to human_review','interrupt() pauses the graph','We resume with Command(resume="yes")','interrupt() returns "yes" inside human_review','after_review() sends the run to tools']},
+{r:'cc2',bg:'pause',type:'sort',prompt:'Which tool calls ask us first?',bins:['Asks first','Runs straight away'],
+ items:[['write_file',0],['edit_file',0],['terminal',0],['tavily_search',0],['read_file',1],['glob_search',1],['grep_search',1],['save_memory',1]]},
+{r:'cc2',bg:'pause',type:'trace',prompt:'The LLM asks for <code>edit_file</code>. We answer <b>no</b>. Then the LLM replies with no tool call. Tap the nodes in the order they run.',
+ graph:{w:820,h:300,nodes:{START:[60,150],llm:[245,150],human_review:[470,55],tools:[470,245],END:[730,150]},
+  edges:[['START','llm'],['llm','human_review','risky call'],['llm','tools','only safe calls'],['llm','END','no tool calls'],['human_review','tools','yes / always'],['human_review','llm','no'],['tools','llm']]},
+ answer:['START','llm','human_review','llm','END']},
+{r:'cc2',bg:'pause',type:'tiles',prompt:'The graph paused on thread “1”, and <code>config</code> holds that thread. Fill the gaps to answer <b>yes</b>.',
+ code:'result = claude_code.invoke({{0}}, {{1}})',
+ tiles:['Command(resume="yes")','config','{"messages": ["yes"]}','interrupt("yes")','{"configurable": {"thread_id": "2"}}'],answer:[0,1]},
+{r:'cc2',bg:'pause',type:'bug',prompt:'We answered <b>always</b> for <code>python add.py</code>, and now <code>rm add.py</code> runs without asking. Tap the line that causes it.',
+ lines:['def permission_key(call):','    if call["name"] == "terminal":','        return ("terminal", None)','    return (call["name"], None)'],answer:2},
+{r:'cc2',bg:'memory',type:'predict',prompt:'The graph was compiled with <code>builder.compile()</code>, with no checkpointer, and it paused at <code>human_review</code>. What do we see?',
+ code:'result = claude_code.invoke(Command(resume="yes"))',
+ options:['RuntimeError: Cannot use Command(resume=...) without checkpointer','Updated add.py.','Waiting for approval: [{\'tool\': \'edit_file\', ...}]','Agent: I haven\'t changed anything in this conversation.'],mono:true},
+{r:'cc2',bg:'memory',type:'match',prompt:'Match each line to the memory it describes.',left:'Clue',right:'Memory',
+ pairs:[['Written by us before we start','CLAUDE.md'],['Written by the agent when we correct it','MEMORY.md'],['Gone when the program stops','InMemorySaver'],['Change it to start a fresh conversation','thread_id']]},
+
+/* ---------------- Building Claude Code, Part 3: the CLI ---------------- */
+{r:'cc3',bg:'term',type:'order',prompt:'Put the steps of our CLI in order, for one task that needs our permission.',
+ items:['chat() shows the welcome box and waits for a task','invoke() runs the task on the same thread_id','show_messages() prints only the new messages','ask_permission() shows one box and returns one answer','chat() resumes the graph with Command(resume=...)']},
+{r:'cc3',bg:'term',type:'tiles',prompt:'Complete the part of <code>chat()</code> that answers every pause.',
+ code:'while {{0}} in result:\n    answer = {{1}}(result["__interrupt__"][0].value)\n    result = claude_code.invoke({{2}}, config)\n    shown = show_messages(result["messages"], shown)',
+ tiles:['"__interrupt__"','ask_permission','Command(resume=answer)','"interrupt"','show_messages','{"messages": [answer]}'],answer:[0,1,2]},
+{r:'cc3',bg:'term',type:'bug',prompt:'Tap the line that stops choice 1 from ever returning <code>"yes"</code>.',
+ lines:['choice = console.input("Choose 1, 2, or 3: ")','if choice == 1:','    return "yes"','if choice == "2":','    return "always"','return "no"'],answer:1},
+{r:'cc3',bg:'term',type:'predict',prompt:'What does the terminal show?',code:'console.print("[x] done")',
+ options:['" done"','"[x] done"','"x done"','An error, because x is not a style'],mono:true},
+
+/* ---------------- Building a Voice Agent ---------------- */
+{r:'voice',bg:'wave',type:'order',prompt:'Put the voice flow in order.',items:['Type /voice','Record audio','Save voice.wav','Speech-to-text','The agent runs the task']},
+{r:'voice',bg:'wave',type:'tiles',prompt:'Complete the recording code.',
+ code:'def save_chunk(indata, frames, time, status):\n    chunks.append({{0}})\n\nwith sd.InputStream(samplerate=16000, channels=1, callback={{1}}):\n    console.input("[bold red]● Recording[/] Press Enter to stop ")\nsf.write("voice.wav", {{2}}, 16000)',
+ tiles:['indata.copy()','indata','save_chunk','save_chunk()','np.concatenate(chunks)','chunks'],answer:[0,2,4]},
+{r:'voice',bg:'wave',type:'sort',prompt:'Where does each input go?',bins:['Never reaches the LLM','Goes to the LLM as a task'],
+ items:[['/voice',0],['/exit',0],['2, typed in the permission box',0],['Read README.md and sum it up',1],['Fix the bug in add.py',1],['The words speech_to_text() returns',1]]},
+{r:'voice',bg:'wave',type:'mcq',prompt:'We record with <code>samplerate=16000</code> but save with <code>sf.write("voice.wav", ..., 8000)</code>. What happens?',
+ options:['The voice plays at the wrong speed','sf.write raises an error and saves nothing','Only the first half of the recording is saved','AssemblyAI rejects the file as invalid']}];
+
+// a label and an icon for each question type (used on the results screen)
+const KIND={mcq:['Single choice','pick'],predict:['Predict the output','play'],odd:['Odd one out','odd'],order:['Order the steps','order'],tiles:['Code tiles','tiles'],
+ trace:['Trace the run','trace'],wire:['Wire the graph','wire'],bug:['Find the bug','bug'],sort:['Sort it','sort'],match:['Match pairs','match']};
+
+/* ===== Code reference: each round's deck code. A line that starts with § is masked, because an exam question tests it.
+   Masking covers every question in the exam, not only the open one, so nothing leaks between questions. ===== */
+const CODEREF={
+intro:[
+ ['The state','from typing_extensions import TypedDict\nfrom langgraph.graph import StateGraph, START, END\n\nclass State(TypedDict):\n    skill: str\n    demand: str\n    jobs: dict\n    response: str'],
+ ['Nodes','def find_demand(state: State):\n§    skill = state["skill"]\n\n    query = f"industry demand for {skill} skills in India"\n    research = skill_demand_tool.invoke({"query": query})\n\n    prompt = (f"Research: {research} In 3 short lines, "\n              f"summarize the industry demand for {skill}.")\n    msg = model.invoke(prompt)\n\n§    return {"demand": msg.text}\n\ndef get_jobs(state: State):\n    skill = state["skill"]\n\n    jobs = search_jobs.invoke({"skill": skill,\n                               "location": "India"})\n\n    return {"jobs": {skill: jobs}}\n\ndef find_related_skill(state: State):\n    skill = state["skill"]\n    prompt = (f"Suggest one skill related to {skill} that has "\n              "more fresher jobs in India. "\n              "Reply with only the skill name.")\n    msg = model.invoke(prompt)\n    related_skill = msg.text.strip()\n    related_jobs = search_jobs.invoke({"skill": related_skill,\n                                       "location": "India"})\n    jobs = dict(state["jobs"])\n    jobs[related_skill] = related_jobs\n    return {"jobs": jobs}'],
+ ['The routing function','MIN_JOBS = 5\n\ndef check_job_count(state: State):\n    skill = state["skill"]\n    count = len(state["jobs"][skill])\n\n    if count < MIN_JOBS:\n        return "Fail"\n    return "Pass"'],
+ ['The graph','# The builder code (add_node, add_edge, add_conditional_edges,\n# compile and invoke) is hidden in this exam.']],
+cc1:[
+ ['Model and workspace','import os\nfrom pathlib import Path\nfrom dotenv import load_dotenv\nfrom langchain.chat_models import init_chat_model\nfrom langgraph.graph import END, START, MessagesState, StateGraph\nfrom langgraph.prebuilt import ToolNode\n\nload_dotenv()\nmodel = init_chat_model("google_genai:gemini-3.5-flash-lite",\n                        api_key=os.getenv("GOOGLE_API_KEY"))\n\nWORKDIR = Path("my_project").resolve()\nWORKDIR.mkdir(exist_ok=True)'],
+ ['Tools','toolkit = FileManagementToolkit(\n    root_dir=str(WORKDIR),\n    selected_tools=["read_file", "write_file"],\n)\nread_file, write_file = toolkit.get_tools()\n\nsearch = FilesystemFileSearchMiddleware(root_path=str(WORKDIR))\nglob_search, grep_search = search.tools\n\n@tool\ndef edit_file(file_path: str, old_text: str, new_text: str) -> str:\n    """Replace old_text with new_text in a file.\n    old_text must appear exactly once."""\n    p = (WORKDIR / file_path).resolve()\n§    if not p.is_relative_to(WORKDIR):\n§        return f"Error: {file_path} is outside the workspace."\n    if not p.is_file():\n        return f"Error: {file_path} does not exist."\n    content = p.read_text()\n    count = content.count(old_text)\n    # ... error if count != 1 ...\n    p.write_text(content.replace(old_text, new_text))\n    return f"Updated {file_path}."\n\nos.chdir(WORKDIR)\nshell = ShellTool()\nTOOLS = [read_file, write_file, glob_search,\n         grep_search, edit_file, shell]'],
+ ['System prompt','SYSTEM_PROMPT = SystemMessage(content=f"""You are a coding agent\nlike Claude Code. You work in {WORKDIR}.\n§Rules: glob_search and grep_search paths start with "/".\n§Remove that "/" before another file tool.""")'],
+ ['Nodes and routing','def llm(state: MessagesState):\n    model_with_tools = model.bind_tools(TOOLS)\n    return {"messages": [model_with_tools.invoke(\n        [SYSTEM_PROMPT] + state["messages"])]}\n\ndef tools(state: MessagesState):\n    return ToolNode(TOOLS, handle_tool_errors=True).invoke(state)\n\ndef route(state: MessagesState):\n§    if state["messages"][-1].tool_calls:\n§        return "tools"\n§    return END'],
+ ['The graph','builder = StateGraph(MessagesState)\nbuilder.add_node("llm", llm)\nbuilder.add_node("tools", tools)\n§builder.add_edge(START, "llm")\n§builder.add_conditional_edges("llm", route, ["tools", END])\n§builder.add_edge("tools", "llm")\nclaude_code = builder.compile()']],
+cc2:[
+ ['Which calls ask first','§NEEDS_PERMISSION = {"write_file", "edit_file",\n§    "terminal", "tavily_search"}\nALLOWED_THIS_SESSION = set()\n\ndef permission_key(call):\n§    """A \'don\'t ask again\' for terminal covers\n§    that exact command, not every command."""\n    if call["name"] == "terminal":\n§        return ("terminal", str(call["args"].get("commands")))\n    return (call["name"], None)\n\ndef needs_asking(call) -> bool:\n    return (call["name"] in NEEDS_PERMISSION\n        and permission_key(call) not in ALLOWED_THIS_SESSION)'],
+ ['Routing and review','def route(state: MessagesState):\n    calls = state["messages"][-1].tool_calls\n    if not calls:\n        return END\n    if any(needs_asking(c) for c in calls):\n        return "human_review"\n    return "tools"\n\ndef human_review(state: MessagesState):\n    calls = state["messages"][-1].tool_calls\n    answer = interrupt([{"tool": c["name"], "args": c["args"]}\n                        for c in calls if needs_asking(c)])\n    if answer == "no":\n§        denied = [ToolMessage(\n§            content="The user said no, so this tool call "\n§                    "was not run. Ask what to do instead.",\n§            tool_call_id=c["id"]) for c in calls]\n        return {"messages": denied}\n    if answer == "always":\n        for c in calls:\n            if c["name"] in NEEDS_PERMISSION:\n                ALLOWED_THIS_SESSION.add(permission_key(c))\n    return {}\n\ndef after_review(state: MessagesState):\n    if state["messages"][-1].type == "tool":\n        return "llm"\n    return "tools"'],
+ ['Checkpointer','from langgraph.checkpoint.memory import InMemorySaver\ncheckpointer = InMemorySaver()\n§claude_code = builder.compile(checkpointer=checkpointer)\n\nconfig = {"configurable": {"thread_id": "1"}}\nresult = claude_code.invoke({"messages": [HumanMessage(content=task)]}, config)\n§result = claude_code.invoke(Command(resume="yes"), config)'],
+ ['Long-term memory','CLAUDE_MD = WORKDIR / "CLAUDE.md"\nMEMORY_MD = WORKDIR / "MEMORY.md"\n\n@tool\ndef save_memory(note: str) -> str:\n    """Save one short note to remember in future conversations,\n    like a preference or a correction from the user."""\n    with MEMORY_MD.open("a") as f:\n        f.write(f"- {note.strip()}\\n")\n    return "Saved 1 memory."\n\ndef system_prompt() -> SystemMessage:\n    rules = CLAUDE_MD.read_text() if CLAUDE_MD.exists() else "No rules yet."\n    notes = MEMORY_MD.read_text() if MEMORY_MD.exists() else "No notes yet."\n    return SystemMessage(content=f"""...{rules}...{notes}""")']],
+cc3:[
+ ['The console','from rich.console import Console\nfrom rich.markup import escape\nfrom rich.panel import Panel\n\nconsole = Console()'],
+ ['show_messages()','def show_messages(messages, already_shown):\n§    for m in messages[already_shown:]:\n        if m.type == "ai":\n            if m.text:\n§                console.print(f"\\n:white_circle: {escape(m.text)}")\n            for call in m.tool_calls:\n§                console.print(f"\\n:green_circle: [bold]{call[\'name\']}[/] {escape(str(call[\'args\']))}")\n        elif m.type == "tool":\n            first_line = m.text.split("\\n")[0]\n§            console.print(f"   [grey50]{escape(first_line)}[/]")\n§    return len(messages)'],
+ ['ask_permission()','def ask_permission(calls):\n§    text = "\\n".join(f"{c[\'tool\']} {escape(str(c[\'args\']))}"\n§                     for c in calls)\n    console.print(Panel(f"{text}\\n\\nDo you want to proceed?\\n"\n                        "1. Yes\\n2. Yes, and don\'t ask again\\n3. No",\n                        title="Permission"))\n    choice = console.input("Choose 1, 2, or 3: ")\n§    if choice == "1":\n§        return "yes"\n§    if choice == "2":\n§        return "always"\n    return "no"'],
+ ['chat()','def chat():\n    console.print(Panel.fit(\n        "Welcome to our Claude Code!\\nType /exit to quit."))\n    config = {"configurable": {"thread_id": "1"}}\n    shown = 0\n    while True:\n        task = console.input("\\n[bold]>[/] ")\n        if task == "/exit":\n            break\n§        result = claude_code.invoke(\n§            {"messages": [HumanMessage(content=task)]}, config)\n§        shown = show_messages(result["messages"], shown)\n§        while "__interrupt__" in result:\n§            answer = ask_permission(result["__interrupt__"][0].value)\n§            result = claude_code.invoke(Command(resume=answer), config)\n§            shown = show_messages(result["messages"], shown)']],
+voice:[
+ ['Imports','import numpy as np\nimport sounddevice as sd\nimport soundfile as sf\nimport assemblyai as aai'],
+ ['record_voice()','def record_voice():\n    chunks = []\n\n    def save_chunk(indata, frames, time, status):\n§        chunks.append(indata.copy())\n\n§    with sd.InputStream(samplerate=16000, channels=1, callback=save_chunk):\n        console.input("[bold red]● Recording[/] Press Enter to stop ")\n§    sf.write("voice.wav", np.concatenate(chunks), 16000)\n    return "voice.wav"'],
+ ['speech_to_text()','aai.settings.api_key = os.getenv("ASSEMBLYAI_API_KEY")\n\ndef speech_to_text(audio_path):\n    transcript = aai.Transcriber().transcribe(audio_path)\n    return transcript.text'],
+ ['The /voice command in chat()','        task = console.input("\\n[bold]>[/] ")\n        if task == "/exit":\n            break\n§        if task == "/voice":\n§            task = speech_to_text(record_voice())\n§            console.print(f"[bold]You said:[/] {escape(task)}")\n        result = claude_code.invoke({"messages": [HumanMessage(content=task)]}, config)']]};
+
+/* ===== LangGraph League: the exam engine ===== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const FAST=/fast/.test(location.hash),still=FAST||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let RUN=0;const sleep=ms=>new Promise(r=>{const t=RUN;setTimeout(()=>{if(t===RUN)r()},FAST?Math.min(ms,8):ms)});
+const wait=ms=>new Promise(r=>setTimeout(r,FAST?Math.min(ms,8):ms));
+// EXAM LOCK: true = full screen required, exits are warnings, the 4th ends the exam. false = off, for testing.
+const LOCK=true;
+const KEY='langgraph_league_exam_v1';
+// seeded random, so a reload shows the same shuffles
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+function hash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36).toUpperCase()}
+
+/* ---------- icons ---------- */
+const I=(p,o='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${o}>${p}</svg>`;
+const IC={
+ graph:I('<circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7 7.5l3.5 8.5M17 7.5l-3.5 8.5M7.4 6h9.2"/>'),
+ tools:I('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'),
+ shield:I('<path d="M12 3l7 3v5c0 5-3.4 8.6-7 10-3.6-1.4-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'),
+ term:I('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12 15h5"/>'),
+ mic:I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+ code:I('<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>'),
+ pick:I('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/>'),
+ play:I('<path d="M7 4.5v15l12-7.5z"/>'),
+ odd:I('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><circle cx="17" cy="17" r="3.3"/>'),
+ order:I('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5l1-1v4M3.6 11.4c.6-.8 2.4-.6 2.1.6L3.6 14h2.6M3.6 17h2.2l-1.2 1.4c1 0 1.6.8 1 1.6-.4.4-1.6.5-2.2-.1"/>'),
+ tiles:I('<rect x="3" y="5" width="8" height="6" rx="2"/><rect x="13" y="13" width="8" height="6" rx="2"/><path d="M13 8h8M3 16h7" stroke-dasharray="2 2.4"/>'),
+ trace:I('<circle cx="5" cy="18" r="2.2"/><circle cx="12" cy="6" r="2.2"/><circle cx="19" cy="16" r="2.2"/><path d="M6.4 16.3l4.4-8.4M13.6 7.4l4.2 6.6"/>'),
+ wire:I('<circle cx="5" cy="7" r="2.4"/><circle cx="19" cy="17" r="2.4"/><path d="M7.4 7c6 0 3.6 10 9.2 10"/><path d="M14.5 14.5l2 2.5-2.7 1.3"/>'),
+ bug:I('<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 8v12M9 5l1.5 3M15 5l-1.5 3M3 12h4M17 12h4M4 18l3-2M20 18l-3-2M4 7l3 2M20 7l-3 2"/>'),
+ sort:I('<path d="M4 4h6v6H4zM14 14h6v6h-6z"/><path d="M10 7h4a3 3 0 0 1 3 3v4M14 17h-4a3 3 0 0 1-3-3v-4"/>'),
+ match:I('<circle cx="5" cy="6" r="2.3"/><circle cx="5" cy="18" r="2.3"/><circle cx="19" cy="6" r="2.3"/><circle cx="19" cy="18" r="2.3"/><path d="M7.3 6.5l9.4 11M7.3 17.5l9.4-11"/>'),
+ flame:I('<path d="M12 21c4 0 7-2.8 7-6.7 0-4.3-4-6.3-3.5-11.3-3.3 1.5-5 4-5 6.8-1.1-.8-1.8-2.2-1.8-3.6C6.5 8.5 5 11 5 14.3 5 18.2 8 21 12 21z"/>'),
+ star:I('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>'),
+ lock:I('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'),
+ arrow:I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+ check:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+ x:I('<path d="M6 6l12 12M18 6L6 18"/>'),
+ snd:I('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
+ mute:I('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/>'),
+ up:I('<path d="M6 15l6-6 6 6"/>'),down:I('<path d="M6 9l6 6 6-6"/>'),
+ undo:I('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
+ warn:I('<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.4v.1"/>'),
+ full:I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+ trophy:I('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v3M8 21h8M9 17h6"/>'),
+ clock:I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+ dl:I('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
+ eye:I('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+ tab:I('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9h18M8 5v4"/>'),
+ rocket:I('<path d="M12 3c3 2 4.5 5.5 4.5 9.5L14 17h-4l-2.5-4.5C7.5 8.5 9 5 12 3z"/><circle cx="12" cy="9.5" r="1.6"/><path d="M10 17l-1 4M14 17l1 4M7.5 12.5 5 15l2.5 1M16.5 12.5 19 15l-2.5 1"/>')};
+
+let CLAWD_N=0;
+/* ---------- the graph buddy, pencil art: a linear graph of 3 nodes joined by arrowed edges.
+   The top node has the face; two lines from the middle node are arms, two lines from the bottom node are legs. ---------- */
+function clawd(o={}){const id='gb'+(CLAWD_N++),ink='#2E2B27';
+ const node=(x,y,r,w=2.3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}h)" stroke="${ink}" stroke-width="${w}"/><circle cx="${x+.7}" cy="${y-.6}" r="${r-.5}" fill="none" stroke="${ink}" stroke-width=".9" opacity=".4"/>`;
+ const line=(d,w=2.4)=>`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ // a straight edge between two node rims, with a pencil arrowhead at the lower end
+ const edge=(y1,y2)=>{const t=y2;return line(`M65 ${y1} L65 ${t-1}`)+line(`M65.7 ${y1+.6} L65.6 ${t-1.4}`,.8).replace('stroke-width="0.8"','stroke-width=".8" opacity=".38"')+line(`M59.5 ${t-6.5} L65 ${t} L70.5 ${t-6.5}`)};
+ const A=[65,34,23],B=[65,82,13],C=[65,118,11];
+ return `<svg class="clawd buddy ${o.cls||''}" viewBox="0 0 130 166" aria-label="Graph buddy: a little linear graph with a face">
+ <defs>
+  <filter id="${id}p" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="${3+CLAWD_N}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <pattern id="${id}h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="6" height="6" fill="#FFFDF8"/><path d="M0 0V6" stroke="#B9B1A4" stroke-width="1.1" opacity=".55"/></pattern>
+  <radialGradient id="${id}s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2E2B27" stop-opacity=".18"/><stop offset="1" stop-color="#2E2B27" stop-opacity="0"/></radialGradient>
+ </defs>
+ <ellipse cx="65" cy="160" rx="32" ry="4.5" fill="url(#${id}s)"/>
+ <g filter="url(#${id}p)">
+  <g class="legs"><g class="lg1">${line(`M${C[0]-6} ${C[1]+9} L54 152 L46 153`)}</g><g class="lg2">${line(`M${C[0]+6} ${C[1]+9} L76 152 L84 153`)}</g></g>
+  <g class="cb">
+   <g class="armL">${line(`M${B[0]-12} ${B[1]-2} Q38 84 28 98`)}${line('M28 98 l-4 3 M28 98 l-1 5',2)}</g>
+   <g class="armR">${line(`M${B[0]+12} ${B[1]-2} Q92 84 102 98`)}${line('M102 98 l4 3 M102 98 l1 5',2)}</g>
+   ${edge(A[1]+A[2],B[1]-B[2])}${edge(B[1]+B[2],C[1]-C[2])}
+   ${node(...B)}${node(...C)}${node(A[0],A[1],A[2],2.6)}
+   <path d="M49 21 q7 -6 15 -6" stroke="${ink}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".35"/>
+   <g fill="none" stroke="#E07A6A" stroke-width="1.3" opacity=".55" stroke-linecap="round"><path d="M46 41 q3.5 -2.6 7 0 q-3.5 2.6 -7 1"/><path d="M77 41 q3.5 -2.6 7 0 q-3.5 2.6 -7 1"/></g>
+   <g class="eyeN"><ellipse cx="56" cy="31" rx="3.4" ry="4.6" fill="${ink}"/><ellipse cx="74" cy="31" rx="3.4" ry="4.6" fill="${ink}"/><circle cx="57.3" cy="29.3" r="1.2" fill="#fff"/><circle cx="75.3" cy="29.3" r="1.2" fill="#fff"/></g>
+   <g class="eyeH" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"><path d="M52 33 q4 -6 8 0"/><path d="M70 33 q4 -6 8 0"/></g>
+   <g class="eyeS" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"><path d="M52 30 q4 4 8 0"/><path d="M70 30 q4 4 8 0"/><path d="M51 23 l7.5 2.4"/><path d="M79 23 l-7.5 2.4"/></g>
+   <path class="tear" d="M55 36 q-2.3 4 0 5.8 q2.3 -1.8 0 -5.8z" fill="#8DB8E8" stroke="#4F7FB8" stroke-width=".9"/>
+   <path class="mouthN" d="M61 42 q4 3.4 8 0" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>
+   <path class="mouthS" d="M58.5 41 q6.5 8.5 13 0 z" fill="#E9A090" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>
+   <path class="mouthF" d="M61 45 q4 -3.4 8 0" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>
+   ${o.phones?`<g class="phones"><path d="M40 33 Q40 6 65 6 Q90 6 90 33" fill="none" stroke="${ink}" stroke-width="3"/><rect x="35" y="25" width="9" height="17" rx="4.5" fill="#9EC1F0" stroke="${ink}" stroke-width="2"/><rect x="86" y="25" width="9" height="17" rx="4.5" fill="#9EC1F0" stroke="${ink}" stroke-width="2"/></g>`:''}
+  </g>
+ </g></svg>`}
+function mood(el,m,ms=1600){if(!el)return;el.classList.remove('happy','sad');void el.getBBox;if(m)el.classList.add(m);clearTimeout(el._mt);if(m&&ms)el._mt=setTimeout(()=>el.classList.remove(m),ms)}
+
+/* ---------- rank badges ---------- */
+const TIERS=[{n:'Bronze',min:0,c:['#F1B88C','#B9693A']},{n:'Silver',min:.35,c:['#EEF1F5','#98A3AF']},{n:'Gold',min:.55,c:['#FFDF85','#D58F22']},{n:'Platinum',min:.72,c:['#C4F3E8','#3FA592']},{n:'Diamond',min:.88,c:['#D6DDFF','#6A7DF0']}];
+let BADGE_N=0;
+function badge(t,cls='bdg'){const T=TIERS[t],id='bg'+(BADGE_N++),gems=Array.from({length:t+1},(_,i)=>`<circle cx="${50+(i-t/2)*9}" cy="77" r="2.6" fill="#fff" opacity=".95"/>`).join('');
+ return `<svg class="${cls}" viewBox="0 0 100 100" aria-label="${T.n} rank"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T.c[0]}"/><stop offset="1" stop-color="${T.c[1]}"/></linearGradient>
+  <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+  <path d="M50 4 89 26v48L50 96 11 74V26z" fill="url(#${id})"/><path d="M50 4 89 26v48L50 96 11 74V26z" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+  <path d="M50 14 80 31v38L50 86 20 69V31z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
+  <path d="M50 4 89 26v20C60 52 35 40 11 46V26z" fill="url(#${id}s)"/>
+  <g fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><circle cx="38" cy="40" r="5" fill="#fff"/><circle cx="62" cy="40" r="5" fill="#fff"/><circle cx="50" cy="60" r="5" fill="#fff"/><path d="M42 43l5 12M58 43l-5 12M43 40h14"/></g>${gems}</svg>`}
+
+/* ---------- sound (made in the browser) ---------- */
+const SFX={ctx:null,on:true,
+ init(){if(this.ctx||FAST)return this.ctx;try{const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();this.fx=this.ctx.createGain();this.fx.gain.value=.5;this.fx.connect(this.ctx.destination)}catch(e){this.ctx=null}return this.ctx},
+ ok(){const c=this.init();if(!c||!this.on)return null;if(c.state==='suspended')c.resume();return c},
+ tone(f,d,o={}){const c=this.ok();if(!c)return;const t=c.currentTime+(o.at||0),os=c.createOscillator(),g=c.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);
+  if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.vol||.18,t+Math.min(.02,d/4));g.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(g);g.connect(this.fx);os.start(t);os.stop(t+d+.05)},
+ noise(d,o={}){const c=this.ok();if(!c)return;const t=c.currentTime+(o.at||0),n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type=o.ft||'lowpass';f.frequency.setValueAtTime(o.f||800,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.vol||.2,t+(o.rise||.03));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(this.fx);s.start(t);s.stop(t+d+.05)},
+ tap(){this.tone(880,.05,{type:'triangle',vol:.05})},sel(){this.tone(660,.07,{type:'triangle',vol:.07,to:820})},
+ good(){[660,880,1320].forEach((f,i)=>this.tone(f,.28,{type:'triangle',vol:.12,at:i*.07}))},
+ bad(){this.tone(220,.28,{type:'triangle',vol:.14,to:150});this.tone(160,.32,{type:'sine',vol:.08,at:.08})},
+ rank(){[523,659,784,1046,1318].forEach((f,i)=>this.tone(f,.42,{type:'triangle',vol:.12,at:i*.09}));this.noise(.7,{ft:'highpass',f:6000,vol:.04,at:.4})},
+ whoosh(){this.noise(.45,{ft:'bandpass',f:400,f2:2400,vol:.08})},warn(){[0,.22].forEach(a=>this.tone(392,.18,{type:'square',vol:.06,at:a}))},
+ run(){this.tone(520,.07,{type:'square',vol:.06});this.tone(780,.09,{type:'square',vol:.06,at:.07})},
+ fuel(){this.noise(1.1,{ft:'bandpass',f:300,f2:1400,vol:.12,rise:.3});this.tone(180,1.1,{type:'triangle',to:420,vol:.06})},
+ lamp(i){this.tone([660,880,1100][i]||880,.14,{type:'square',vol:.07})},beep(hi){this.tone(hi?1320:880,hi?.5:.16,{type:'square',vol:.08})},
+ launch(){this.noise(2.4,{f:180,f2:900,vol:.45,rise:.5});this.tone(70,2.2,{type:'sawtooth',to:200,vol:.08})},
+ crash(){this.noise(.9,{f:2400,f2:120,vol:.5,rise:.01});this.tone(140,.7,{type:'triangle',to:40,vol:.25})},
+ alarm(){[0,.25,.5].forEach(a=>this.tone(440,.18,{type:'square',vol:.07,at:a}))},stuck(){this.tone(392,.25,{type:'triangle',vol:.12});this.tone(294,.4,{type:'triangle',vol:.12,at:.25})},
+ ding(){this.tone(1320,.5,{vol:.14});this.tone(1980,.35,{vol:.07,at:.04})},pop(){this.tone(380,.12,{type:'triangle',to:900,vol:.14})},
+ hum(d){this.tone(118,d,{type:'sawtooth',vol:.035});this.tone(121,d,{type:'sawtooth',vol:.035})},rain(){this.noise(1.1,{ft:'highpass',f:2500,vol:.07,rise:.2})},
+ chime(){[1046,1318,1568].forEach((f,i)=>this.tone(f,.45,{type:'triangle',vol:.1,at:i*.09}))},drop(){this.tone(500,.25,{type:'triangle',to:160,vol:.12});this.noise(.12,{f:400,vol:.2,at:.25})},
+ lost(){this.tone(520,.9,{type:'sine',to:260,vol:.12})},win(){[523,659,784,1046].forEach((f,i)=>this.tone(f,.32,{type:'triangle',vol:.14,at:i*.11}))},fail(){this.tone(330,.2,{type:'triangle',vol:.12});this.tone(247,.35,{type:'triangle',vol:.12,at:.18})}};
+
+/* ---------- exam state, saved after every change ---------- */
+const BASE=10,HINT_COST=5;
+const LAB_PTS=[25,25,25,25,30,30,40]; // rocket 4 steps = 100, drone 3 steps = 100
+const LAB_MAX=LAB_PTS.reduce((a,b)=>a+b,0);
+const LAB_STEPS=7; // rocket 4 + drone 3
+const MAXPTS=QS.length*BASE+LAB_MAX; // 300 + 200 = 500
+let S=null;
+function fresh(){const seed=(Date.now()^Math.floor(Math.random()*1e9))>>>0,r=rng(seed);
+ const order=shuffle(QS.map((q,i)=>i),r);
+ return {v:3,seed,order,qi:0,phase:'land',name:'',roll:'',answers:{},score:0,streak:0,best:0,tier:0,warn:0,log:[],started:0,ended:0,terminated:false,lab:{mi:0,si:0,steps:[],h:0,shown:false,code:''}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){if(/reset/.test(location.hash)){try{localStorage.removeItem(KEY)}catch(e){}history.replaceState(null,'',location.pathname+(FAST?'#fast':''))}
+ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===3)return s}catch(e){}return fresh()}
+const qAt=k=>QS[S.order[k]];
+const roundOf=q=>ROUNDS.find(R=>R.id===q.r);
+const tierFor=pts=>{let t=0;TIERS.forEach((T,i)=>{if(pts/MAXPTS>=T.min)t=i});return t};
+
+/* ---------- screens ---------- */
+function show(html,cls=''){const app=$('#app');app.querySelectorAll('.screen').forEach(old=>{if(old.classList.contains('out'))return;old.classList.add('out');old.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));setTimeout(()=>old.remove(),FAST?0:460)})
+ const s=document.createElement('div');s.className='screen '+cls;s.innerHTML=html;app.append(s);return s}
+function setHue(h){document.documentElement.style.setProperty('--hue',h)}
+let HOST=null;
+function host(on,phones){let h=$('.host');if(!on){if(h)h.remove();HOST=null;return}if(!h){h=document.createElement('div');h.className='host';document.body.append(h)}h.innerHTML=`<div class="cw">${clawd({phones})}</div>`;HOST=h.querySelector('.clawd')}
+function say(text,m){const h=$('.host');if(!h)return;h.querySelector('.bubble')?.remove();if(!text)return;const b=document.createElement('div');b.className='bubble';b.textContent=text;h.append(b);clearTimeout(say.t);say.t=setTimeout(()=>b.remove(),2600);if(m)mood(HOST,m)}
+const LINES={ok:['Nice one.','Clean.','That’s it.','Sharp.','Yes!','Spot on.'],hot:['Three in a row!','You’re on fire.','Streak ×{n}!','Unstoppable.'],no:['Not this one.','Close, but no.','Shake it off.','Next one’s yours.']};
+const pickLine=(k,n)=>LINES[k][Math.floor(Math.random()*LINES[k].length)].replace('{n}',n);
+
+/* ---------- landing ---------- */
+function landing(){setHue('#D97757');host(false);
+ const s=show(`<div class="land">
+  <div>
+   <div class="brand"><div class="mk">${I('<circle cx="6" cy="7" r="2.3" fill="#fff"/><circle cx="18" cy="7" r="2.3" fill="#fff"/><circle cx="12" cy="17" r="2.3" fill="#D97757" stroke="#D97757"/><path d="M7.4 8.6l3.6 6.6M16.6 8.6 13 15.2M8.4 7h7.2" stroke="#fff"/>')}</div><div><b>LangGraph League</b><br><span>Module exam · Semester 4</span></div></div>
+   <h1><span class="w">Prove</span> <span class="w" style="animation-delay:.08s">you</span> <span class="w" style="animation-delay:.16s">can</span><br><span class="w" style="animation-delay:.24s"><em>build</em></span> <span class="w" style="animation-delay:.32s"><em>agents.</em></span></h1>
+   <p class="lead">30 questions and 2 coding missions in one run. Your score and your league, from Bronze to Diamond, are revealed at the end.</p>
+   <div class="form"><div class="field"><label>Your name</label><input id="nm" maxlength="60" autocomplete="off" spellcheck="false"></div><div class="field"><label>Roll number</label><input id="rl" maxlength="30" autocomplete="off" spellcheck="false"></div></div>
+   <div class="rules">
+    <div class="rule"><i>${IC.full}</i><div><b>Full screen only</b>Leaving it is a warning. The 4th exit ends the exam.</div></div>
+    <div class="rule"><i>${IC.lock}</i><div><b>Answers lock in</b>No going back. Think, then lock it in.</div></div>
+    <div class="rule"><i>${IC.graph}</i><div><b>One mixed run</b>Questions from all five decks, in a mixed order.</div></div>
+    <div class="rule"><i>${IC.eye}</i><div><b>Results at the end</b>Right or wrong stays hidden until you finish.</div></div>
+    <div class="rule wide"><i>${IC.code}</i><div><b>The code is one tap away</b>Tap <span class="kbdish">${IC.code}View code</span> on any question to see that deck’s code. Lines that a question tests are hidden.</div></div></div>
+   <div class="cta"><button class="btn pri" id="go">${IC.full}${LOCK?'Enter full screen &amp; start':'Start the exam (test mode, no lock)'}</button><small id="gomsg">No timer. Take your time on each question.</small></div>
+  </div>
+  <div class="hero"><div class="orbit">${[0,1,2,3,4].map(i=>{const a=i/5*Math.PI*2;return `<div class="bd" style="left:calc(50% + ${Math.cos(a)*50}% - 31px);top:calc(50% + ${Math.sin(a)*50}% - 31px)">${badge(i)}</div>`}).join('')}</div><div class="orbit o2"></div>
+   <div class="stage-card"><div class="podium"></div><div style="width:58%;position:relative">${clawd({cls:'walk'})}</div></div>
+   <div class="float-node" style="left:6%;top:18%"><i style="background:#E9A23B"></i>StateGraph</div>
+   <div class="float-node" style="right:4%;top:30%;animation-delay:-1.6s"><i style="background:#7C6FD6"></i>interrupt()</div>
+   <div class="float-node" style="left:10%;bottom:16%;animation-delay:-3s"><i style="background:#2F9E8F"></i>add_edge</div>
+   <div class="float-node" style="right:8%;bottom:10%;animation-delay:-2.2s"><i style="background:#E36A8C"></i>/voice</div></div></div>`,'');
+ const nm=s.querySelector('#nm'),rl=s.querySelector('#rl');nm.value=S.name||'';rl.value=S.roll||'';setTimeout(()=>nm.focus(),400);
+ s.querySelector('#go').onclick=async()=>{const n=nm.value.trim();if(!n){nm.focus();nm.parentElement.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300});$('#gomsg').textContent='Type your name first.';return}
+  S.name=n;S.roll=rl.value.trim();SFX.init();
+  if(!(await enterFS())){$('#gomsg').innerHTML='Full screen is blocked here. <b>Open the exam in its own browser tab</b>, then try again.';return}
+  S.started=Date.now();S.phase='q';save();question()}}
+
+/* ---------- full screen guard ---------- */
+async function enterFS(){if(FAST||!LOCK)return true;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});return !!document.fullscreenElement}catch(e){return false}}
+const LIVE=()=>S&&!['land','done'].includes(S.phase);
+let GUARD=false,lastV=0;
+function violation(why){if(FAST||!LOCK||!LIVE()||GUARD)return;const now=Date.now();if(now-lastV<1500)return;lastV=now;
+ S.warn++;S.log.push({t:now,why});save();SFX.warn();
+ if(S.warn>3){S.terminated=true;finishExam();return}guard(why)}
+function guard(why){GUARD=true;const last=S.warn===3,g=document.createElement('div');g.className='guard';
+ g.innerHTML=`<div class="gcard ${last?'last':''}"><div class="gi">${IC.warn}</div><h3>${last?'Last warning':'Warning '+S.warn+' of 3'}</h3>
+  <p>${esc(why)}. ${last?'One more exit and your exam ends and is submitted as it is.':'Stay in full screen until you finish. Each exit is counted.'}</p>
+  <div class="pips">${[1,2,3].map(i=>`<i class="${i<=S.warn?'on':''}"></i>`).join('')}</div><button class="btn pri" id="back">${IC.full}Back to full screen</button></div>`;
+ document.body.append(g);g.querySelector('#back').onclick=async()=>{if(await enterFS()){g.remove();GUARD=false}}}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)violation('You left full screen')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)violation('You switched to another tab or window')});
+addEventListener('blur',()=>setTimeout(()=>{if(!document.hasFocus())violation('You left the exam window')},300));
+['copy','cut','contextmenu'].forEach(ev=>document.addEventListener(ev,e=>{if(!e.target.closest('textarea,input'))e.preventDefault()}));
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['p','s','u'].includes(e.key.toLowerCase()))e.preventDefault()});
+
+/* ---------- HUD ---------- */
+function hud(R){const n=Object.keys(S.answers).length;return `<div class="hud"><div class="rd"><div class="mk">${IC[R.icon]||IC.code}</div><div><small>${R.sub||'Module exam'}</small><b>${esc(R.head||'LangGraph League')}</b></div></div>
+ <div class="track" id="track"></div>
+ <div class="stats"><div class="stat prog"><div class="ic">${IC.check}</div><div><small>Answered</small><b id="ansv">${n}/${QS.length}</b></div></div>
+  <div class="stat shield w${S.warn}" title="Full-screen warnings"><div class="ic">${IC.shield}</div><div><small>Warnings</small><b>${S.warn}/3</b></div></div>
+  ${R.ref&&CODEREF[R.ref]?`<button class="btn ghost refbtn" id="ref" title="Code reference for this round">${IC.code}Code</button>`:''}<button class="iconbtn" id="snd" aria-label="Sound on or off">${SFX.on?IC.snd:IC.mute}</button></div></div>`}
+function wireHud(){const b=$('#snd');if(b)b.onclick=()=>{SFX.on=!SFX.on;b.innerHTML=SFX.on?IC.snd:IC.mute};const rf=$('#ref');if(rf)rf.onclick=codeRef;drawTrack()}
+// the code reference: this round's deck code, with every line an exam question tests masked
+function codeRef(){if($('.refw'))return closeRef();if($('#tour'))return;$$('.pulse').forEach(x=>x.classList.remove('pulse'));$('.bubble')?.remove();const q=qAt(S.qi),R=roundOf(q),secs=CODEREF[R.id];if(!secs)return;SFX.whoosh();
+ const line=l=>{if(l.startsWith('§')){const t=l.slice(1),ind=t.match(/^ */)[0].length,len=Math.max(14,Math.min(64,t.trim().length));return `<span class="rl">${' '.repeat(ind)}<span class="mask" style="width:${len}ch">hidden in this exam</span></span>`}return `<span class="rl">${hlPy(l)||' '}</span>`};
+ const w=document.createElement('div');w.className='refw';w.innerHTML=`<div class="refbg"></div><aside class="refp"><div class="refh"><div><div class="eyebrow">Code reference</div><h3>${esc(R.title)}</h3><p>The deck’s code, for reference. Lines that an exam question tests are hidden.</p></div><button class="iconbtn" id="rfx" aria-label="Close">${IC.x}</button></div>
+  <div class="refb">${secs.map(([t,c])=>`<h4>${esc(t)}</h4><pre class="code">${c.split('\n').map(line).join('\n')}</pre>`).join('')}</div></aside>`;
+ document.body.append(w);w.querySelector('#rfx').onclick=closeRef;w.querySelector('.refbg').onclick=closeRef}
+function closeRef(){const w=$('.refw');if(!w)return;w.classList.add('out');setTimeout(()=>w.remove(),FAST?0:320)}
+function drawTrack(){const t=$('#track');if(!t)return;let k=0;
+ t.innerHTML=`<div class="grp">${S.order.map((qid,qi)=>`<i class="${S.answers[qid]?'done':qi===S.qi&&S.phase==='q'?'now':''}"></i>`).join('')}</div>`+
+  `<div class="grp">${Array.from({length:LAB_STEPS},(_,i)=>{const st=S.lab.steps[i];return `<i class="cd ${st?'ok':''} ${S.phase==='lab'&&labFlat()===i?'now':''}"></i>`}).join('')}</div>`}
+function countTo(el,from,to,ms=700){if(!el)return;if(FAST){el.textContent=to;return}const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function flyPoints(fromEl,txt,color){if(still)return;const r=fromEl.getBoundingClientRect(),to=$('#scv')?.getBoundingClientRect();if(!to)return;const d=document.createElement('div');d.className='fly';d.textContent=txt;if(color)d.style.color=color;
+ d.style.left=(r.left+r.width/2-30)+'px';d.style.top=(r.top+r.height/2-16)+'px';document.body.append(d);
+ d.animate([{transform:'translate(0,0) scale(.6)',opacity:0},{transform:'translate(0,-40px) scale(1.25)',opacity:1,offset:.3},{transform:`translate(${to.left-r.left-r.width/2+30}px,${to.top-r.top-r.height/2+8}px) scale(.7)`,opacity:.2}],{duration:1100,easing:'cubic-bezier(.5,0,.3,1)'}).onfinish=()=>d.remove()}
+function confetti(n=80){if(still)return;const L=document.createElement('div');L.className='confetti';const cols=['#D97757','#E2A031','#1E9B6A','#7C6FD6','#E36A8C','#F4D8C8'];
+ L.innerHTML=Array.from({length:n},()=>{const w=6+Math.random()*7,h=w*(1.2+Math.random()*.9);return `<i style="left:${Math.random()*100}%;width:${w}px;height:${h}px;background:${cols[Math.floor(Math.random()*cols.length)]};--r:${Math.floor(Math.random()*720-360)}deg;--x:${Math.floor(Math.random()*140-70)}px;animation-duration:${(2.2+Math.random()*1.8).toFixed(2)}s;animation-delay:${(Math.random()*.5).toFixed(2)}s"></i>`}).join('');
+ document.body.append(L);setTimeout(()=>L.remove(),5000)}
+async function rankCheck(){const t=tierFor(S.score);if(t<=S.tier)return;S.tier=t;save();const rk=$('#rnk');if(rk)rk.innerHTML=`${badge(t)}<div><small>Rank</small><b id="rkv">${TIERS[t].n}</b></div>`;
+ if(FAST)return;SFX.rank();confetti(110);const o=document.createElement('div');o.className='rankup';o.innerHTML=`<div class="rays"></div><div class="rb">${badge(t)}<h3>Promoted to ${TIERS[t].n}</h3><p>Keep climbing.</p></div>`;document.body.append(o);
+ await new Promise(r=>{const end=()=>{o.remove();r()};o.onclick=end;setTimeout(end,2400)})}
+
+/* ---------- round intro ---------- */
+function roundIntro(){const q=qAt(S.qi),R=roundOf(q);setHue(R.hue);host(false);const kinds=[...new Set(QS.filter(x=>x.r===R.id).map(x=>x.type))];
+ const s=show(`<div class="center"><div class="rintro"><div class="big">0${R.n}</div><div class="eyebrow">Round ${R.n} of 6</div><h2>${esc(R.title)}</h2>
+  <p>${QS.filter(x=>x.r===R.id).length} questions · ${esc(R.short)}</p><div class="kinds">${kinds.map(k=>`<span class="chip">${IC[KIND[k][1]]}${KIND[k][0]}</span>`).join('')}</div>
+  <button class="btn pri" id="go">Start round ${R.n} ${IC.arrow}</button></div></div>`);
+ SFX.whoosh();const go=()=>{S.phase='q';save();question()};s.querySelector('#go').onclick=go;if(FAST)setTimeout(go,5)}
+
+/* ---------- a question ---------- */
+let CUR=null;
+function question(){RUN++;closeRef();while(S.answers[S.order[S.qi]]&&S.qi<QS.length-1)S.qi++;const qid=S.order[S.qi],q=QS[qid],R=roundOf(q);setHue(R.hue);host(true,R.id==='voice');
+ const inRound=QS.filter(x=>x.r===R.id).length,pos=S.order.slice(0,S.qi+1).filter(i=>QS[i].r===R.id).length,r=rng(S.seed+qid*7919);
+ const s=show(`${motif(q.bg)}${hud({icon:'graph',ref:R.id})}<div class="qwrap"><div class="qcard" id="qc"><div class="qhead">${CODEREF[R.id]?`<button class="chip refchip" id="ref2">${IC.code}View code</button>`:''}
+  <span class="num">Question <b>${S.qi+1}</b> of ${QS.length}</span></div><h2 class="qp">${q.prompt}</h2><div class="qbody" id="qb"></div>
+  <div class="qfoot"><span class="tip" id="tip"></span><button class="btn pri" id="lock" disabled>${IC.lock}Lock in<kbd>Enter</kbd></button></div></div></div>`);
+ wireHud();const body=s.querySelector('#qb'),lk=s.querySelector('#lock');CUR=null;CUR=RENDER[q.type](q,body,r,()=>{if(CUR)lk.disabled=!CUR.done()});lk.disabled=!CUR.done();
+ const r2=s.querySelector('#ref2');if(r2){r2.onclick=codeRef;if(isCodeQ(q)){r2.classList.add('pulse');const t=RUN;if(!FAST)setTimeout(()=>{if(t===RUN&&!$('#tour')&&!$('.refw'))say(NUDGE[S.qi%NUDGE.length])},1300)}}if(!S.seenTour&&S.qi===0)setTimeout(startTour,700);s.querySelector('#tip').innerHTML=CUR.tip||'';s.querySelector('#lock').onclick=lockIn}
+async function lockIn(){const btn=$('#lock');if(!CUR||!CUR.done()||btn.dataset.state)return;
+ const qid=S.order[S.qi],ok=CUR.grade(),card=$('#qc');CUR.lock();card.classList.add('locked');
+ let pts=0;if(ok){S.streak++;S.best=Math.max(S.best,S.streak);pts=BASE}else S.streak=0;
+ S.score+=pts;S.answers[qid]={ok,pts,resp:CUR.resp()};save();
+ btn.dataset.state='locked';btn.classList.add('done');btn.innerHTML=`${IC.check}Locked in`;SFX.sel();drawTrack();const av=$('#ansv');if(av)av.textContent=`${Object.keys(S.answers).length}/${QS.length}`;
+ $('.bubble')?.remove();await wait(FAST?0:520);card.classList.add('sent');await wait(FAST?0:380);next()}
+async function _oldVerdict(ok,pts,prev,card,btn){
+ card.classList.add(ok?'is-ok':'is-no','dim');const v=document.createElement('div');v.className='verdict '+(ok?'ok':'no');
+ v.innerHTML=`<div class="stamp"><div class="ring">${ok?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>'}</div><div class="vt">${ok?'Correct':'Not quite'}</div>${ok?`<div class="vs">+${pts} points${S.streak>1?` · streak ×${S.streak}`:''}</div>`:'<div class="vs">Streak reset</div>'}</div>`;
+ card.append(v);
+ if(ok){SFX.good();flyPoints(v.querySelector('.ring'),'+'+pts);confetti(S.streak>=3?60:28);say(S.streak>=3?pickLine('hot',S.streak):pickLine('ok'),'happy')}else{SFX.bad();say(pickLine('no'),'sad')}
+ setTimeout(()=>countTo($('#scv'),prev,S.score),FAST?0:650);const sk=$('#stk');$('#stkv').textContent=S.streak;sk.classList.toggle('hot',S.streak>=3);drawTrack();
+ btn.disabled=false;btn.dataset.state='next';btn.innerHTML=`Next ${IC.arrow}<kbd>Enter</kbd>`;
+ await wait(1300);await rankCheck();if(FAST)next()}
+function next(){if(S.qi>=QS.length-1||Object.keys(S.answers).length>=QS.length){S.phase='labIntro';save();labIntro();return}S.qi++;save();question()}
+addEventListener('keydown',e=>{if(GUARD)return;if($('#tour')){e.preventDefault();if(e.key==='Escape')endTour();else if(['Enter','ArrowRight',' '].includes(e.key))tourNext();return}if($('.refw')){if(e.key==='Escape')closeRef();return}if(S&&S.phase==='q'){if(e.key==='Enter'&&!e.target.closest('input,textarea')){e.preventDefault();const b=$('#lock');if(b&&!b.disabled&&!b.dataset.state)lockIn()}else if(CUR&&CUR.key)CUR.key(e)}});
+
+/* ---------- round summary ---------- */
+function roundSummary(R){host(false);const ids=QS.map((q,i)=>i).filter(i=>QS[i].r===R.id),ok=ids.filter(i=>S.answers[i]&&S.answers[i].ok).length,pts=ids.reduce((a,i)=>a+(S.answers[i]?S.answers[i].pts:0),0);
+ const pct=ok/ids.length,C=2*Math.PI*72,medal=pct===1?'Perfect round':pct>=.67?'Strong round':pct>=.34?'Round cleared':'Tough round';
+ const s=show(`${hud(R)}<div class="center"><div class="sum"><div class="ringbox"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="72" stroke="rgba(28,26,23,.08)"/><circle id="rg" cx="85" cy="85" r="72" stroke="${R.hue}" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1.4s var(--ease)"/></svg><div class="rval"><div><b>${ok}/${ids.length}</b><small>correct</small></div></div></div>
+  <div><div class="eyebrow">Round ${R.n} complete</div><h3>${medal}</h3><p>${esc(R.title)}</p><div class="row"><span class="chip">${IC.star}+${pts} points</span><span class="chip">${IC.flame}Best streak ${S.best}</span><span class="chip">${badge(S.tier,'')}${TIERS[S.tier].n}</span></div>
+  <button class="btn pri" id="go">${R.n===5?'Go to the coding round':'Next round'} ${IC.arrow}</button></div></div></div>`);
+ wireHud();s.querySelectorAll('.chip svg[aria-label]').forEach(x=>{x.style.width='18px';x.style.height='18px'});
+ setTimeout(()=>{const g=s.querySelector('#rg');if(g)g.style.strokeDashoffset=C*(1-pct)},120);if(pct===1){confetti(120);SFX.rank()}
+ const go=()=>{if(S.qi===QS.length-1){S.phase='labIntro';save();labIntro()}else{S.qi++;S.phase='roundIntro';save();roundIntro()}};s.querySelector('#go').onclick=go;if(FAST)setTimeout(go,5)}
+
+/* ---------- interaction helpers ---------- */
+// press-and-drag with a floating copy; drop targets are found under the pointer. A plain tap calls onTap.
+function dragger(el,{onTap,onDrop,targets}){el.addEventListener('pointerdown',e=>{if(el.closest('.locked'))return;e.preventDefault();const sx=e.clientX,sy=e.clientY;let ghost=null,over=null;
+ const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!ghost&&Math.hypot(dx,dy)>6){const r=el.getBoundingClientRect();ghost=el.cloneNode(true);Object.assign(ghost.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',margin:0,zIndex:50,pointerEvents:'none',boxShadow:'var(--sh3)',transform:'rotate(-2deg) scale(1.04)',transition:'none'});document.body.append(ghost);el.style.opacity=.35}
+  if(ghost){ghost.style.left=(ev.clientX-(sx-el.getBoundingClientRect().left))+'px';ghost.style.top=(ev.clientY-(sy-el.getBoundingClientRect().top))+'px';const t=document.elementFromPoint(ev.clientX,ev.clientY)?.closest(targets);if(over&&over!==t)over.classList.remove('hot');if(t){t.classList.add('hot');over=t}}};
+ const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);el.style.opacity='';if(over)over.classList.remove('hot');
+  if(ghost){ghost.remove();const t=document.elementFromPoint(ev.clientX,ev.clientY)?.closest(targets);if(t)onDrop(t)}else if(onTap)onTap()};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up)})}
+// a tiny Python colouring
+const KW=/^(def|return|if|else|elif|for|in|not|and|or|import|from|as|with|while|True|False|None|class|lambda|is)$/;
+function hlPy(line){let out='',m,prev='';const re=/(f?"(?:\\.|[^"\\])*"?|f?'(?:\\.|[^'\\])*'?)|(#.*$)|(\b\d+\b)|([A-Za-z_]\w*)|([\s\S])/g;
+ while((m=re.exec(line))){const [t,s,c,n,w]=m;if(s)out+=`<span class="s">${esc(t)}</span>`;else if(c)out+=`<span class="c">${esc(t)}</span>`;else if(n)out+=`<span class="n">${t}</span>`;
+  else if(w){out+=KW.test(w)?`<span class="k">${w}</span>`:prev==='def'||prev==='class'?`<span class="f">${w}</span>`:w;prev=w;continue}else out+=esc(t);if(t.trim())prev=t}return out}
+const hlCode=src=>src.split('\n').map(hlPy).join('\n');
+
+/* ---------- the 10 question types ---------- */
+const RENDER={};
+// single choice, predict the output, odd one out: options are shuffled; option 0 in the data is correct
+RENDER.mcq=RENDER.predict=RENDER.odd=(q,body,r,changed)=>{const order=shuffle(q.options.map((o,i)=>i),r);let sel=-1;
+ body.innerHTML=(q.code?`<pre class="code">${hlCode(q.code)}</pre>`:'')+`<div class="opts">${order.map((oi,k)=>`<button class="opt ${q.mono?'mono':''} ${q.big?'big':''}" data-i="${oi}"><span class="key">${'ABCD'[k]}</span><span>${esc(q.options[oi])}</span></button>`).join('')}</div>`;
+ const os=[...body.querySelectorAll('.opt')];const pick=k=>{SFX.sel();os.forEach(o=>o.classList.remove('sel'));os[k].classList.add('sel');sel=+os[k].dataset.i;changed()};
+ os.forEach((o,k)=>o.onclick=()=>pick(k));
+ return {tip:'Pick one: click it, or press <kbd>A</kbd>–<kbd>D</kbd>',done:()=>sel>=0,grade:()=>sel===0,resp:()=>q.options[sel],
+  auto(){pick(os.findIndex(o=>o.dataset.i==='0'))},lock(){},key(e){const k='abcd1234'.indexOf(e.key.toLowerCase());if(k>=0&&!body.closest('.locked'))pick(k%4)}}};
+// order: drag the cards, or use the arrows
+RENDER.order=(q,body,r,changed)=>{let cur=shuffle(q.items.map((x,i)=>i),r);if(same(cur,q.items.map((x,i)=>i)))cur.reverse();
+ const draw=()=>{body.innerHTML=`<div class="olist">${cur.map((i,k)=>`<div class="oitem" data-k="${k}"><span class="no">${k+1}</span>${esc(q.items[i])}<span class="grip"><button data-m="-1" aria-label="Move up">${IC.up}</button><button data-m="1" aria-label="Move down">${IC.down}</button></span></div>`).join('')}</div>`;
+  body.querySelectorAll('.grip button').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=+b.closest('.oitem').dataset.k,j=k+(+b.dataset.m);if(j<0||j>=cur.length)return;[cur[k],cur[j]]=[cur[j],cur[k]];SFX.tap();flip(()=>draw())});
+  body.querySelectorAll('.oitem').forEach(it=>it.addEventListener('pointerdown',e=>{if(e.target.closest('button')||body.closest('.locked'))return;e.preventDefault();const list=body.querySelector('.olist'),items=[...list.children],k=+it.dataset.k,h=it.getBoundingClientRect().height+9,sy=e.clientY;let to=k;
+   it.classList.add('drag');const mv=ev=>{const dy=ev.clientY-sy;it.style.transform=`translateY(${dy}px)`;to=Math.max(0,Math.min(cur.length-1,k+Math.round(dy/h)));items.forEach((o,j)=>{if(o===it)return;let s=0;if(k<to&&j>k&&j<=to)s=-h;if(k>to&&j<k&&j>=to)s=h;o.style.transition='transform .25s var(--ease)';o.style.transform=s?`translateY(${s}px)`:''})};
+   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(to!==k){const [x]=cur.splice(k,1);cur.splice(to,0,x);SFX.tap()}draw()};addEventListener('pointermove',mv);addEventListener('pointerup',up)}))};
+ const flip=f=>f();draw();changed();
+ return {tip:'Drag the cards, or use the arrows',done:()=>true,grade:()=>same(cur,q.items.map((x,i)=>i)),resp:()=>cur.map(i=>q.items[i]).join(' → '),auto(){cur=q.items.map((x,i)=>i);draw()},lock(){}}};
+// code tiles: tap a tile to fill the chosen gap, or drag it in
+RENDER.tiles=(q,body,r,changed)=>{const n=q.answer.length,fill=Array(n).fill(-1),tord=shuffle(q.tiles.map((t,i)=>i),r);let on=0;
+ const draw=()=>{const parts=q.code.split(/\{\{(\d)\}\}/);let h='';parts.forEach((p,i)=>{if(i%2){const g=+p;h+=`<span class="gap ${fill[g]>=0?'full':''} ${on===g&&fill[g]<0?'on':''}" data-g="${g}">${fill[g]>=0?esc(q.tiles[fill[g]]):'?'}</span>`}else h+=hlCode(p)});
+  body.innerHTML=`<pre class="code">${h}</pre><div class="bank">${tord.map(t=>`<button class="tile ${fill.includes(t)?'used':''}" data-t="${t}">${esc(q.tiles[t])}</button>`).join('')}</div>`;
+  body.querySelectorAll('.gap').forEach(g=>g.onclick=()=>{const k=+g.dataset.g;if(fill[k]>=0){fill[k]=-1;SFX.tap()}on=k;draw();changed()});
+  body.querySelectorAll('.tile').forEach(t=>dragger(t,{targets:'.gap',onTap:()=>put(+t.dataset.t,null),onDrop:g=>put(+t.dataset.t,+g.dataset.g)}))};
+ const put=(t,g)=>{if(g===null){g=fill[on]<0?on:fill.indexOf(-1)}if(g<0)return;fill[g]=t;SFX.sel();const nx=fill.indexOf(-1);on=nx<0?g:nx;draw();changed()};
+ draw();return {tip:'Tap a gap, then a tile. Tap a filled gap to empty it.',done:()=>!fill.includes(-1),grade:()=>same(fill,q.answer),resp:()=>fill.map(t=>q.tiles[t]).join(', '),auto(){q.answer.forEach((t,g)=>fill[g]=t);draw();changed()},lock(){}}};
+// graph drawing shared by trace and wire
+function nodeW(n){return Math.max(96,n.length*10.4+38)}
+function edgePath(G,a,b,bend=0){const [x1,y1]=G.nodes[a],[x2,y2]=G.nodes[b],w1=nodeW(a)/2,w2=nodeW(b)/2,h=24;
+ const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;void h;
+ const cut=(w,h)=>Math.min(Math.abs(ux)>1e-6?w/Math.abs(ux):1e9,Math.abs(uy)>1e-6?h/Math.abs(uy):1e9)+6;
+ const sx=x1+ux*cut(w1,h),sy=y1+uy*cut(w1,h),ex=x2-ux*cut(w2,h),ey=y2-uy*cut(w2,h),mx=(sx+ex)/2-uy*bend,my=(sy+ey)/2+ux*bend;
+ return {d:`M${sx.toFixed(1)} ${sy.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`,lx:(sx+2*mx+ex)/4,ly:(sy+2*my+ey)/4}}
+function nodeSVG(n,[x,y],extra=''){const w=nodeW(n),term=n==='START'||n==='END';return `<g class="nd ${term?'term':''} ${extra}" data-n="${n}" transform="translate(${x},${y})"><rect x="${-w/2}" y="-24" width="${w}" height="48" rx="${term?24:14}"/><text text-anchor="middle" y="6">${n}</text></g>`}
+const ARROW=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
+// trace the run: tap nodes in the order they run
+RENDER.trace=(q,body,r,changed)=>{const G=q.graph,path=[];const pairs=G.edges.map(e=>e[0]+'>'+e[1]);
+ const bendOf=(a,b)=>pairs.includes(b+'>'+a)?26:0;
+ const draw=()=>{const E=G.edges.map(([a,b,l])=>{const p=edgePath(G,a,b,bendOf(a,b));return `<path class="e ${l?'cond':''}" d="${p.d}" marker-end="url(#ah)"/>${l?`<g><rect class="elb" x="${p.lx-l.length*3.4-8}" y="${p.ly-11}" width="${l.length*6.8+16}" height="22" rx="11"/><text class="el" x="${p.lx}" y="${p.ly+4}" text-anchor="middle">${l}</text></g>`:''}`}).join('');
+  const T=path.slice(1).map((b,i)=>{const a=path[i];if(!G.nodes[a]||!G.nodes[b])return'';const p=edgePath(G,a,b,pairs.includes(a+'>'+b)?bendOf(a,b):18);return `<path class="tp" d="${p.d}" marker-end="url(#ahc)"/>`}).join('');
+  const nums={};path.forEach((n,i)=>(nums[n]=nums[n]||[]).push(i+1));
+  const N=Object.entries(G.nodes).map(([n,p])=>nodeSVG(n,p,nums[n]?'pick':'')+(nums[n]?`<g class="badge" transform="translate(${p[0]+nodeW(n)/2-6},${p[1]-24})"><circle r="${nums[n].length>1?14:11}"/><text text-anchor="middle" y="4">${nums[n].join(',')}</text></g>`:'')).join('');
+  const svg=`<div class="gbox"><svg class="gsvg" viewBox="0 0 ${G.w} ${G.h}"><defs>${ARROW('ah','#B5AFA3')}${ARROW('ahc','#D97757')}</defs>${E}${T}${N}</svg></div>
+   <div class="crumbs">${path.length?path.map(n=>`<span>${n}</span>`).join('<i>→</i>'):'<span style="color:var(--faint);border-style:dashed">Tap START to begin</span>'}<button class="btn ghost undo" id="un" style="height:34px;padding:0 12px;font-size:13px" ${path.length?'':'disabled'}>${IC.undo}Undo</button></div>`;
+  body.innerHTML=q.code?`<div class="gsplit"><pre class="code">${hlCode(q.code)}</pre><div>${svg}</div></div>`:svg;
+  body.querySelectorAll('.nd').forEach(nd=>nd.onclick=()=>{if(body.closest('.locked')||path.length>=12)return;path.push(nd.dataset.n);SFX.sel();draw();changed()});
+  body.querySelector('#un').onclick=()=>{path.pop();SFX.tap();draw();changed()}};
+ draw();return {tip:'Tap the nodes in order. Undo removes the last one.',done:()=>path.length>=2&&path[path.length-1]==='END',grade:()=>same(path,q.answer),resp:()=>path.join(' → '),auto(){path.splice(0,path.length,...q.answer);draw();changed()},lock(){}}};
+// wire the graph: tap a node, then the node it points to. Tap an edge to remove it.
+RENDER.wire=(q,body,r,changed)=>{const G=q.graph,E=[];let src=null;
+ const draw=()=>{const keys=E.map(e=>e.join('>'));const ed=E.map(([a,b],i)=>{const p=edgePath(G,a,b,keys.includes(b+'>'+a)?26:0);return `<path class="we" data-i="${i}" d="${p.d}" marker-end="url(#ahk)"/><path d="${p.d}" stroke="transparent" stroke-width="16" fill="none" data-i="${i}" class="hit" style="cursor:pointer"/>`}).join('');
+  body.innerHTML=`<div class="gbox"><svg class="gsvg" viewBox="0 0 ${G.w} ${G.h}"><defs>${ARROW('ahk','#1C1A17')}</defs>${ed}${Object.entries(G.nodes).map(([n,p])=>nodeSVG(n,p,src===n?'src':'')).join('')}</svg></div>
+   <div class="crumbs">${E.length?E.map(([a,b])=>`<span>${a} → ${b}</span>`).join(''):'<span style="color:var(--faint);border-style:dashed">No edges yet</span>'}</div>`;
+  body.querySelectorAll('.nd').forEach(nd=>nd.onclick=()=>{if(body.closest('.locked'))return;const n=nd.dataset.n;
+   if(!src){if(n==='END')return flash('END can’t start an edge');src=n;SFX.tap();draw();return}
+   if(src===n){src=null;draw();return}if(n==='START'){src=null;draw();return flash('No edge can point into START')}
+   if(!E.some(e=>e[0]===src&&e[1]===n))E.push([src,n]);src=null;SFX.sel();draw();changed()});
+  body.querySelectorAll('.hit').forEach(h=>h.onclick=()=>{if(body.closest('.locked'))return;E.splice(+h.dataset.i,1);SFX.tap();draw();changed()})};
+ const flash=t=>{const c=body.querySelector('.crumbs');if(c){c.innerHTML=`<span style="color:var(--bad);border-color:rgba(220,75,75,.4)">${t}</span>`;setTimeout(draw,1300)}};
+ draw();return {tip:'Tap a node, then the node it points to. Tap an edge to delete it.',done:()=>E.length>=2,
+  grade:()=>{const a=new Set(E.map(e=>e.join('>'))),b=new Set(q.answer.map(e=>e.join('>')));return a.size===b.size&&[...b].every(x=>a.has(x))},resp:()=>E.map(e=>e.join('→')).join(', '),auto(){E.splice(0,E.length,...q.answer.map(e=>[...e]));draw();changed()},lock(){}}};
+// find the bug: tap one line
+RENDER.bug=(q,body,r,changed)=>{let sel=-1;body.innerHTML=`<pre class="code bugcode">${q.lines.map((l,i)=>`<div class="ln" data-i="${i}"><i>${i+1}</i><span>${hlPy(l)||' '}</span></div>`).join('')}</pre>`;
+ const ls=[...body.querySelectorAll('.ln')];ls.forEach(l=>l.onclick=()=>{if(body.closest('.locked'))return;ls.forEach(x=>x.classList.remove('sel'));l.classList.add('sel');sel=+l.dataset.i;SFX.sel();changed()});
+ return {tip:'Tap the line with the bug',done:()=>sel>=0,grade:()=>sel===q.answer,resp:()=>`line ${sel+1}`,auto(){ls[q.answer].click()},lock(){}}};
+// sort into two bins
+RENDER.sort=(q,body,r,changed)=>{const place=q.items.map(()=>-1),ord=shuffle(q.items.map((x,i)=>i),r);let sel=-1;const cols=['#D97757','#7C6FD6'];const isCode=t=>/^[\w\/.()"]+$/.test(t)&&/[_\/(]/.test(t);
+ const chip=i=>`<button class="card ${isCode(q.items[i][0])?'code':''} ${sel===i?'sel':''}" data-i="${i}">${esc(q.items[i][0])}</button>`;
+ const draw=()=>{body.innerHTML=`<div class="sortg"><div class="pool" data-b="-1">${ord.filter(i=>place[i]<0).map(chip).join('')||'<span style="color:var(--faint);font-size:13.5px;align-self:center">All sorted. Lock it in, or move a card.</span>'}</div>
+  <div class="bins">${q.bins.map((b,k)=>`<div class="bin" data-b="${k}" style="--c:${cols[k]}"><h4><i></i>${esc(b)}</h4><div class="in">${ord.filter(i=>place[i]===k).map(chip).join('')}</div></div>`).join('')}</div></div>`;
+  body.querySelectorAll('.card').forEach(c=>dragger(c,{targets:'.bin,.pool',onTap:()=>{sel=sel===+c.dataset.i?-1:+c.dataset.i;SFX.tap();draw()},onDrop:t=>{place[+c.dataset.i]=+t.dataset.b;sel=-1;SFX.sel();draw();changed()}}));
+  body.querySelectorAll('.bin').forEach(b=>b.addEventListener('click',e=>{if(e.target.closest('.card')||sel<0)return;place[sel]=+b.dataset.b;sel=-1;SFX.sel();draw();changed()}));
+  const pool=body.querySelector('.pool');pool.addEventListener('click',e=>{if(e.target.closest('.card')||sel<0)return;place[sel]=-1;sel=-1;draw();changed()})};
+ draw();return {tip:'Drag each card into a bin, or tap a card, then a bin',done:()=>!place.includes(-1),grade:()=>place.every((p,i)=>p===q.items[i][1]),
+  resp:()=>q.bins.map((b,k)=>`${b}: ${q.items.filter((x,i)=>place[i]===k).map(x=>x[0]).join(', ')}`).join(' | '),auto(){q.items.forEach((x,i)=>place[i]=x[1]);draw();changed()},lock(){}}};
+// match pairs: tap one on the left and one on the right
+RENDER.match=(q,body,r,changed)=>{const n=q.pairs.length,L=shuffle(q.pairs.map((p,i)=>i),r),Rr=shuffle(q.pairs.map((p,i)=>i),r),pair={};let sl=null,sr=null;
+ const PC=['#D97757','#7C6FD6','#1E9B6A','#E2A031','#E36A8C'];const mono=t=>/[_.()]/.test(t)&&!/\s/.test(t.replace(/ \(custom\)/,''));
+ let first=true;const draw=()=>{const used=Object.values(pair);body.innerHTML=`<div class="matchg ${first?'':'settled'}"><div class="mcol l"><h4>${esc(q.left)}</h4>${L.map(i=>{const k=pair[i]!==undefined?Object.keys(pair).indexOf(String(i)):-1;return `<button class="mi ${mono(q.pairs[i][0])?'mono':''} ${sl===i?'sel':''} ${k>=0?'paired':''}" style="--pc:${PC[k%5]}" data-l="${i}">${esc(q.pairs[i][0])}<i class="dotm"></i></button>`}).join('')}</div>
+  <div class="mcol r"><h4>${esc(q.right)}</h4>${Rr.map(j=>{const li=Object.keys(pair).find(x=>pair[x]===j),k=li!==undefined?Object.keys(pair).indexOf(li):-1;return `<button class="mi ${mono(q.pairs[j][1])?'mono':''} ${sr===j?'sel':''} ${k>=0?'paired':''}" style="--pc:${PC[k%5]}" data-r="${j}">${esc(q.pairs[j][1])}<i class="dotm"></i></button>`}).join('')}</div><svg class="mlines"></svg></div>`;
+  body.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(body.closest('.locked'))return;const i=+b.dataset.l;if(pair[i]!==undefined){delete pair[i];SFX.tap();draw();changed();return}sl=sl===i?null:i;tryPair()});
+  body.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(body.closest('.locked'))return;const j=+b.dataset.r,li=Object.keys(pair).find(x=>pair[x]===j);if(li!==undefined){delete pair[li];SFX.tap();draw();changed();return}sr=sr===j?null:j;tryPair()});
+  requestAnimationFrame(lines);if(first){first=false;setTimeout(lines,FAST?0:650)}};
+ const tryPair=()=>{if(sl!==null&&sr!==null){pair[sl]=sr;sl=sr=null;SFX.sel();changed()}else SFX.tap();draw()};
+ const lines=()=>{const g=body.querySelector('.matchg'),sv=body.querySelector('.mlines');if(!g||!sv)return;const G=g.getBoundingClientRect();sv.setAttribute('viewBox',`0 0 ${G.width} ${G.height}`);
+  // measure the dots themselves, so each line runs from dot centre to dot centre
+  const ctr=el=>{const d=el.querySelector('.dotm').getBoundingClientRect();return [d.left+d.width/2-G.left,d.top+d.height/2-G.top]};
+  sv.innerHTML=Object.keys(pair).map((li,k)=>{const [x1,y1]=ctr(body.querySelector(`[data-l="${li}"]`)),[x2,y2]=ctr(body.querySelector(`[data-r="${pair[li]}"]`));return `<path d="M${x1} ${y1} C${x1+40} ${y1} ${x2-40} ${y2} ${x2} ${y2}" stroke="${PC[k%5]}"/>`}).join('')};
+ addEventListener('resize',lines);draw();
+ return {tip:'Tap an item on the left, then its match on the right',done:()=>Object.keys(pair).length===n,grade:()=>L.every(i=>pair[i]===i),resp:()=>Object.keys(pair).map(i=>`${q.pairs[i][0]} ↔ ${q.pairs[pair[i]][1]}`).join(' · '),auto(){L.forEach(i=>pair[i]=i);draw();changed()},lock(){}}};
+
+/* ---------- the correct answer, in words, for the results screen ---------- */
+function answerText(q){switch(q.type){case 'mcq':case 'predict':case 'odd':return q.options[0];case 'order':return q.items.join(' → ');
+ case 'tiles':return q.answer.map(t=>q.tiles[t]).join(', ');case 'trace':return q.answer.join(' → ');case 'wire':return q.answer.map(e=>e.join('→')).join(', ');
+ case 'bug':return `line ${q.answer+1}: ${q.lines[q.answer].trim()}`;case 'sort':return q.bins.map((b,k)=>`${b}: ${q.items.filter(x=>x[1]===k).map(x=>x[0]).join(', ')}`).join(' | ');
+ case 'match':return q.pairs.map(p=>`${p[0]} ↔ ${p[1]}`).join(' · ')}}
+const plain=h=>h.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+
+
+/* ---------- the first-question tour: dim the page, ring one thing, a bouncing arrow and a short tip ---------- */
+const TOUR=[
+ {el:'.qp',text:'Read the question. It tells you what to do.'},
+ {el:'#ref2',text:'Tap View code to see the deck’s code. Lines that a question tests are hidden.'},
+ {el:'#qb',text:'Answer here. The tip at the bottom of the card says how.'},
+ {el:'.stat.prog',text:'Your progress. Right and wrong stay hidden until you finish.'},
+ {el:'.stat.shield',text:'Leaving full screen counts as a warning. The 4th exit ends the exam.'},
+ {el:'#lock',text:'Sure of your answer? Lock it in. You can’t change it after that.',done:'Let’s go'}];
+let TI=-1;
+function startTour(){if(FAST||$('#tour'))return;const t=document.createElement('div');t.id='tour';
+ t.innerHTML='<div class="tour-block"></div><div class="tour-spot" id="tSpot"></div><div class="tour-arrow" id="tArrow"></div><div class="tour-tip" id="tTip"><div class="tour-count" id="tCount"></div><p id="tText"></p><div class="tour-btns"><button id="tSkip">Skip tour</button><button class="btn pri" id="tNext">Next</button></div></div>';
+ document.body.append(t);TI=0;$('#tNext').onclick=tourNext;$('#tSkip').onclick=endTour;t.querySelector('.tour-block').onclick=tourNext;showTour()}
+function tourNext(){if(TI<TOUR.length-1){TI++;SFX.tap();showTour()}else endTour()}
+function endTour(){const t=$('#tour');if(t)t.remove();TI=-1;S.seenTour=true;save()}
+function showTour(){let st=TOUR[TI];while(st&&!$(st.el)){TI++;st=TOUR[TI]}if(!st)return endTour();
+ $('#tCount').textContent=`TIP ${TI+1} OF ${TOUR.length}`;$('#tText').textContent=st.text;$('#tNext').textContent=TI===TOUR.length-1?(st.done||'Done'):'Next →';$('#tSkip').hidden=TI===TOUR.length-1;
+ placeTour();setTimeout(placeTour,350)}
+function placeTour(){if(TI<0||!$('#tour'))return;const el=$(TOUR[TI].el);if(!el)return;const r=el.getBoundingClientRect(),pad=8,tip=$('#tTip'),ar=$('#tArrow'),W=innerWidth,H=innerHeight;
+ Object.assign($('#tSpot').style,{top:(r.top-pad)+'px',left:(r.left-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
+ const tw=tip.offsetWidth,th=tip.offsetHeight,cx=Math.min(Math.max(r.left+r.width/2,24),W-24);let top,at=null,dir='up';
+ if(H-r.bottom>th+60){top=r.bottom+pad+44;at=r.bottom+pad+8;dir='up'}else if(r.top>th+60){top=r.top-pad-44-th;at=r.top-pad-38;dir='down'}else top=H-th-16;
+ tip.style.top=top+'px';tip.style.left=Math.min(Math.max(cx-tw/2,16),W-tw-16)+'px';ar.hidden=at===null;ar.textContent=dir==='up'?'▲':'▼';ar.className='tour-arrow '+dir;if(at!==null){ar.style.top=at+'px';ar.style.left=cx+'px'}}
+addEventListener('resize',placeTour);
+// questions that involve code get a nudge from the graph buddy every time
+const isCodeQ=q=>!!(q.code||q.lines||q.type==='tiles'||q.type==='predict'||/<code>[^<]*[(_.=\[][^<]*<\/code>/.test(q.prompt));
+const NUDGE=['Need the code? Tap View code.','The deck’s code is one tap away: View code.','Stuck on the code? View code shows it.','Peek at the code if it helps: View code.'];
+
+
+/* ---------- the moving picture behind each question: soft line art in the margins, tied to the topic ---------- */
+function motif(kind){const n=(x,y,r=14)=>`<circle cx="${x}" cy="${y}" r="${r}" class="mn"/>`,e=d=>`<path d="${d}" class="me"/>`,
+ dot=(path,dur,begin=0)=>`<circle r="5" class="md"><animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${path}"/></circle>`;
+ const side=(f)=>f(95)+f(1345);let g='';
+ if(kind==='graph')g=side(x=>{const ys=[150,300,450,600,750];return ys.slice(0,-1).map((y,i)=>e(`M${x} ${y+14}V${ys[i+1]-14}`)).join('')+ys.map(y=>n(x,y)).join('')+dot(`M${x} 164V736`,5.5)});
+ else if(kind==='branch')g=(()=>{const L=x=>e(`M40 450H${x-14}`)+e(`M${x+14} 450C${x+50} 450 ${x+40} 300 ${x+52} 300`)+e(`M${x+14} 450C${x+50} 450 ${x+40} 600 ${x+52} 600`)+n(26,450,11)+n(x,450)+n(x+66,300)+n(x+66,600)+dot(`M40 450H${x}C${x+50} 450 ${x+40} 300 ${x+66} 300`,3.6)+dot(`M40 450H${x}C${x+50} 450 ${x+40} 600 ${x+66} 600`,3.6,1.8);
+  const R=e('M1290 314C1300 380 1330 450 1360 450')+e('M1290 586C1300 520 1330 450 1360 450')+e('M1374 450H1414')+n(1290,300)+n(1290,600)+n(1360,450)+n(1420,450,11)+dot('M1290 314C1300 380 1330 450 1360 450H1420',3.6,.9)+dot('M1290 586C1300 520 1330 450 1360 450H1420',3.6,2.7);return L(85)+R})();
+ else if(kind==='loop')g=side(x=>{const p=`M${x} 316C${x+70} 380 ${x+70} 520 ${x} 584C${x-70} 520 ${x-70} 380 ${x} 316`;return e(p)+n(x,300,18)+n(x,600,18)+`<text x="${x}" y="305" class="mt">llm</text><text x="${x}" y="605" class="mt">tools</text>`+dot(p,4)+dot(p,4,2)});
+ else if(kind==='pause')g=side(x=>e(`M${x} 140V760`)+`<g class="mp"><circle cx="${x}" cy="450" r="26" class="mring"/><rect x="${x-9}" y="438" width="6" height="24" rx="2"/><rect x="${x+3}" y="438" width="6" height="24" rx="2"/></g>`+
+  `<circle r="6" class="md"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;.48;.48;1" keyTimes="0;.4;.7;1" calcMode="linear" path="M${x} 140V760"/></circle>`);
+ else if(kind==='memory')g=side(x=>[0,1,2].map(i=>{const X=x-55+i*10,Y=270+i*22;return `<rect x="${X}" y="${Y}" width="110" height="140" rx="10" class="mpg"/>`+[0,1,2,3].map(k=>`<path d="M${X+16} ${Y+34+k*22}h${60+((k*23)%26)}" class="mln" style="animation-delay:${(i*4+k)*.45}s"/>`).join('')}).join('')+`<text x="${x}" y="510" class="mt">${x<700?'CLAUDE.md':'MEMORY.md'}</text>`);
+ else if(kind==='term')g=side(x=>`<rect x="${x-70}" y="300" width="140" height="190" rx="12" class="mpg"/><path d="M${x-70} 326H${x+70}" class="me"/>`+[0,1,2].map(i=>`<circle cx="${x-56+i*11}" cy="313" r="3" class="mdd"/>`).join('')+
+  [0,1,2,3,4].map(k=>`<rect x="${x-56}" y="${342+k*24}" width="${40+((k*37)%60)}" height="7" rx="3.5" class="mty" style="animation-delay:${k*.6}s"/>`).join('')+`<rect x="${x-56}" y="462" width="9" height="14" rx="2" class="mcur"/>`);
+ else if(kind==='wave')g=side(x=>Array.from({length:9},(_,i)=>`<rect x="${x-52+i*13}" y="390" width="7" height="120" rx="3.5" class="mbar" style="animation-delay:${(i%5)*.13+(i>4?.2:0)}s"/>`).join('')+`<circle cx="${x}" cy="300" r="22" class="mn"/><rect x="${x-6}" y="287" width="12" height="20" rx="6" class="mdd"/><path d="M${x-11} 300a11 11 0 0 0 22 0M${x} 311v8" class="me"/>`);
+ else if(kind==='state')g=side(x=>`<rect x="${x-72}" y="300" width="144" height="190" rx="14" class="mpg"/><text x="${x-58}" y="332" class="mk">{</text>`+
+  [['"skill"',0],['"demand"',1],['"jobs"',2],['"response"',3]].map(([k,i])=>`<g class="mkv" style="animation-delay:${i*1.1}s"><text x="${x-50}" y="${364+i*28}" class="mk">${k}:</text><rect x="${x+12}" y="${355+i*28}" width="${34-i*3}" height="9" rx="4.5" class="mval"/></g>`).join('')+`<text x="${x-58}" y="478" class="mk">}</text>`);
+ return `<div class="motif"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">${g}</svg></div>`}
+
+/* ---------- the end ---------- */
+function finishExam(){if(S.phase==='done'&&S.ended)return results();RUN++;S.phase='done';S.ended=Date.now();save();document.querySelectorAll('.guard,.rankup').forEach(x=>x.remove());GUARD=false;
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});results()}
+function stats(){const ok=QS.filter((q,i)=>S.answers[i]&&S.answers[i].ok).length,lab=S.lab.steps.reduce((a,s)=>a+(s&&s.pts||0),0),mins=Math.max(1,Math.round(((S.ended||Date.now())-S.started)/60000));return {ok,lab,mins}}
+async function reveal(t){if(FAST||S.revealed)return;S.revealed=true;save();SFX.rank();confetti(140);const o=document.createElement('div');o.className='rankup';
+ o.innerHTML=`<div class="rays"></div><div class="rb">${badge(t)}<h3>${TIERS[t].n} league</h3><p>Your results are in.</p></div>`;document.body.append(o);
+ await new Promise(r=>{const end=()=>{o.remove();r()};o.onclick=end;setTimeout(end,2800)})}
+function results(){host(false);setHue('#D97757');const {ok,lab,mins}=stats(),t=tierFor(S.score);S.tier=Math.max(S.tier,t);reveal(t);
+ const rounds=ROUNDS.map(R=>{const ids=QS.map((q,i)=>i).filter(i=>QS[i].r===R.id),c=ids.filter(i=>S.answers[i]&&S.answers[i].ok).length;return {R,c,n:ids.length}});
+ const s=show(`<div class="res"><div class="rhero">${badge(t)}<div><div class="eyebrow">LangGraph League · final result</div><h1>${TIERS[t].n} league</h1><p>${esc(S.name)}${S.roll?' · '+esc(S.roll):''}</p>${S.terminated?'<span class="ended">Exam ended: left full screen more than 3 times</span>':''}</div>
+  <div class="tot"><b id="tot">0</b><small>points out of ${MAXPTS}</small></div></div>
+  <div class="kpis"><div class="kpi"><small>Correct</small><b>${ok}/${QS.length}</b></div><div class="kpi"><small>Accuracy</small><b>${Math.round(ok/QS.length*100)}%</b></div><div class="kpi"><small>Best streak</small><b>${S.best}</b></div><div class="kpi"><small>Coding</small><b>${lab}/${LAB_MAX}</b></div><div class="kpi"><small>Warnings</small><b>${S.warn}/3</b></div></div>
+  <div class="rgrid"><div class="panel"><h4>By deck</h4>${rounds.map(x=>`<div class="bar" style="--c:${x.R.hue}"><span>${x.R.n}. ${esc(x.R.short)}</span><div class="tr"><i data-w="${x.c/x.n*100}"></i></div><b>${x.c}/${x.n}</b></div>`).join('')}
+   <div class="bar" style="--c:#E2A031"><span>6. Coding missions</span><div class="tr"><i data-w="${lab/(LAB_MAX)*100}"></i></div><b>${lab}</b></div></div>
+   <div class="panel"><h4>Coding missions</h4>${labRows()}<p style="margin:14px 0 0;font-size:13px;color:var(--mute)">${mins} min in the exam · ${S.log.length?S.log.length+' exit'+(S.log.length>1?'s':'')+' logged':'no exits logged'}</p></div></div>
+  <div class="panel"><h4>Every question, with the correct answer</h4><div class="review">${S.order.map((qid,k)=>{const q=QS[qid],a=S.answers[qid];return `<div class="rv"><span class="st ${a?(a.ok?'ok':'no'):'na'}">${a?(a.ok?'✓':'✗'):'–'}</span><div><div class="q"><b>Q${k+1}.</b> ${q.prompt}</div><div class="a">Correct: <code>${esc(answerText(q))}</code>${a&&!a.ok?`<br>Yours: ${esc(a.resp||'')}`:''}</div></div><span class="k">${KIND[q.type][0]}</span></div>`}).join('')}</div>
+  <div class="racts"><button class="btn clay" id="dl">${IC.dl}Download result</button></div></div></div>`);
+ countTo(s.querySelector('#tot'),0,S.score,1600);setTimeout(()=>s.querySelectorAll('.tr i').forEach(i=>i.style.width=i.dataset.w+'%'),200);
+ s.querySelector('#dl').onclick=downloadReport;window.__done=true}
+function labRows(){const names=['Rocket · design the state','Rocket · write a node','Rocket · build and launch','Rocket · crash test','Drone · read the state','Drone · fix the route','Drone · add a node'];
+ return names.map((n,i)=>{const s=S.lab.steps[i];return `<div class="bar" style="--c:#E2A031;grid-template-columns:1fr 70px"><span>${n}</span><b>${s?s.pts+' pts':'—'}</b></div>`}).join('')}
+function downloadReport(){const {ok,lab,mins}=stats(),t=tierFor(S.score),data={name:S.name,roll:S.roll,score:S.score,max:MAXPTS,rank:TIERS[t].n,correct:ok,total:QS.length,coding:lab,warnings:S.warn,terminated:S.terminated,started:new Date(S.started).toISOString(),ended:new Date(S.ended||Date.now()).toISOString(),
+  answers:S.order.map((qid,k)=>({q:k+1,type:QS[qid].type,ok:!!(S.answers[qid]&&S.answers[qid].ok),points:S.answers[qid]?S.answers[qid].pts:0})),coding_steps:S.lab.steps.map(s=>s?s.pts:0),exits:S.log.map(l=>({at:new Date(l.t).toISOString(),why:l.why}))};
+ const code=hash(JSON.stringify(data)+'|lgl'),row=(k,v)=>`<tr><th>${k}</th><td>${v}</td></tr>`;
+ const html=`<!doctype html><html><head><meta charset="utf-8"><title>LangGraph League result · ${esc(S.name)}</title><style>body{font:15px/1.5 system-ui,sans-serif;background:#F9F9F6;color:#1C1A17;margin:0;padding:40px}main{max-width:860px;margin:auto;background:#fff;border-radius:20px;padding:34px;box-shadow:0 20px 60px -20px rgba(0,0,0,.15)}h1{margin:0 0 4px;font-size:30px}table{border-collapse:collapse;width:100%;margin:18px 0}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eee;vertical-align:top}th{color:#8C867A;font-weight:600;width:200px}.ok{color:#1E9B6A;font-weight:700}.no{color:#DC4B4B;font-weight:700}code{background:#FBEDE6;padding:1px 5px;border-radius:5px;font-size:13px}small{color:#8C867A}</style></head><body><main>
+  <small>LangGraph League · module exam result</small><h1>${esc(S.name)}${S.roll?' · '+esc(S.roll):''}</h1><p>${TIERS[t].n} league · <b>${S.score}</b> / ${MAXPTS} points</p>
+  <table>${row('Correct answers',`${ok} / ${QS.length}`)}${row('Coding missions',`${lab} / ${LAB_MAX} points`)}${row('Best streak',S.best)}${row('Full-screen warnings',`${S.warn} / 3${S.terminated?' · exam ended early':''}`)}${row('Started',new Date(S.started).toLocaleString())}${row('Finished',new Date(S.ended||Date.now()).toLocaleString())}${row('Time in exam',mins+' min')}${row('Verification code',`<code>${code}</code>`)}</table>
+  <h3>Questions</h3><table>${S.order.map((qid,k)=>{const q=QS[qid],a=S.answers[qid];return `<tr><th>Q${k+1} · ${KIND[q.type][0]}</th><td>${esc(plain(q.prompt))}<br><span class="${a&&a.ok?'ok':'no'}">${a?(a.ok?'Correct':'Wrong'):'Not answered'}</span>${a?` · ${a.pts} pts`:''}<br><small>Correct answer: ${esc(answerText(q))}</small></td></tr>`}).join('')}</table>
+  ${S.log.length?`<h3>Exits from full screen</h3><table>${S.log.map(l=>row(new Date(l.t).toLocaleTimeString(),esc(l.why))).join('')}</table>`:''}
+  <script type="application/json" id="data">${JSON.stringify({...data,code}).replace(/</g,'\\u003c')}<\/script></main></body></html>`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=`LangGraph_League_${S.name.replace(/\W+/g,'_')}.html`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+/* ---------- start ---------- */
+document.body.insertAdjacentHTML('afterbegin','<div id="bg"><i></i><i></i><i></i><i></i></div><div id="app"></div>');
+S=load();
+function resume(){const p=S.phase;if(p==='land')return landing();if(p==='done')return results();
+ const go=()=>{if(p==='labIntro')labIntro();else if(p==='lab')labMission();else if(Object.keys(S.answers).length>=QS.length){S.phase='labIntro';labIntro()}else{S.phase='q';question()}};
+ if(FAST||!LOCK)return go();
+ // a reload during the exam counts as leaving it; the student must go back to full screen to continue
+ S.warn++;S.log.push({t:Date.now(),why:'You reloaded or closed the exam page'});save();if(S.warn>3){S.terminated=true;return finishExam()}
+ go();GUARD=true;const g=document.createElement('div');g.className='guard';g.innerHTML=`<div class="gcard ${S.warn===3?'last':''}"><div class="gi">${IC.warn}</div><h3>Welcome back</h3><p>The exam page was reloaded, so this counts as warning ${S.warn} of 3. Your answers are saved.</p><div class="pips">${[1,2,3].map(i=>`<i class="${i<=S.warn?'on':''}"></i>`).join('')}</div><button class="btn pri" id="back">${IC.full}Back to full screen</button></div>`;
+ document.body.append(g);g.querySelector('#back').onclick=async()=>{SFX.init();if(await enterFS()){g.remove();GUARD=false}}}
+
+/* ===== Final round: the two coding missions from the LangGraph blocks game (same engine, same checks, simpler words) ===== */
+// a tiny reader for the LangGraph lines used in these missions. It is a simulation: the full code runs in Colab.
+const LabErr=(line,msg,say,kind='syntax')=>({line,msg,say,kind});
+function splitTop(s){const out=[];let d=0,q=null,cur='';for(const c of s){if(q){cur+=c;if(c===q)q=null;continue}
+ if(c==='"'||c==="'"){q=c;cur+=c;continue}if('([{'.includes(c))d++;if(')]}'.includes(c))d--;if(c===','&&d===0){out.push(cur.trim());cur='';continue}cur+=c}
+ if(cur.trim())out.push(cur.trim());return out}
+function pyVal(s,ln){s=s.trim();let m;
+ if((m=s.match(/^(["'])(.*)\1$/)))return {v:m[2]};if(/^-?\d+(\.\d+)?$/.test(s))return {v:+s};if(s==='True')return {v:true};if(s==='False')return {v:false};
+ if(/^[A-Za-z_]\w*$/.test(s))return {ref:s};throw LabErr(ln,`I can’t read the value ${s}`,`Check the value <code>${esc(s)}</code>: text goes in quotes, like <code>"all green"</code>.`)}
+function pyDict(s,ln){s=s.trim();if(!/^\{.*\}$/.test(s))throw LabErr(ln,'expected a dict, like {"key": value}','This should be a dictionary, like <code>{"fuel": 100}</code>.');
+ const o={};for(const part of splitTop(s.slice(1,-1))){const m=part.match(/^(["'])(\w+)\1\s*:\s*(.+)$/);if(!m)throw LabErr(ln,'each item is "key": value','Each item in a dictionary is <code>"key": value</code>, with the key in quotes.');o[m[2]]=pyVal(m[3],ln)}return o}
+const pyRepr=v=>typeof v==='string'?`'${v}'`:v===true?'True':v===false?'False':v&&typeof v==='object'?'{'+Object.entries(v).map(([k,x])=>`'${k}': ${pyRepr(x)}`).join(', ')+'}':String(v);
+function balance(t,ln){let q=null;const st=[];for(const c of t){if(q){if(c===q)q=null;continue}if(c==='"'||c==="'"){q=c;continue}
+  if('([{'.includes(c))st.push(c);else if(')]}'.includes(c)){const o=st.pop();if(!o||'([{'.indexOf(o)!==')]}'.indexOf(c))throw LabErr(ln,`unmatched ${c}`,`There’s an extra or wrong bracket <code>${c}</code> on this line.`)}}
+ if(q)throw LabErr(ln,'missing closing quote','A quote isn’t closed on this line.');
+ if(st.length){const c=')]}'['([{'.indexOf(st.pop())];throw LabErr(ln,`missing closing ${c}`,`A bracket isn’t closed on this line. Look for the missing <code>${c}</code>.`)}}
+function parsePy(src){const L=src.replace(/\t/g,'    ').split('\n'),S=[];
+ for(let i=0;i<L.length;i++){const t=L[i].replace(/\s+$/,''),ln=i+1;if(!t.trim())continue;
+  if(t.includes('___'))throw LabErr(ln,'blank not filled','Fill in the blank <code>___</code> on line '+ln+'.','blank');
+  if(/^\s/.test(t))throw LabErr(ln,'IndentationError: unexpected indent','This line starts with spaces, but it isn’t inside a <code>class</code> or a <code>def</code>.');
+  balance(t,ln);let m;
+  if((m=t.match(/^from ([\w.]+) import (.+)$/))){S.push({k:'import',ln,names:m[2].split(',').map(x=>x.trim())});continue}
+  if(/^(class|def)\b/.test(t)&&!t.endsWith(':'))throw LabErr(ln,'SyntaxError: expected ":"','A <code>class</code> or <code>def</code> line ends with a colon <code>:</code>.');
+  if((m=t.match(/^class (\w+)\((\w+)\):$/))){const f={};let j=i+1;
+   for(;j<L.length;j++){const u=L[j].replace(/\s+$/,'');if(!u.trim())continue;if(!/^\s/.test(u))break;if(u.includes('___'))throw LabErr(j+1,'blank not filled','Fill in the blank <code>___</code> on line '+(j+1)+'.','blank');
+    const g=u.match(/^    (\w+): ([\w\[\]]+)$/);if(!g)throw LabErr(j+1,'expected name: type','In the state class, each line is one field: <code>name: type</code>, like <code>fuel: int</code>.');f[g[1]]=g[2]}
+   if(!Object.keys(f).length)throw LabErr(ln,'class has no fields','The state class needs at least one field.');S.push({k:'class',ln,name:m[1],base:m[2],fields:f});i=j-1;continue}
+  if((m=t.match(/^def (\w+)\((\w+)(?:: (\w+))?\):$/))){const fn={name:m[1],p:m[2],ann:m[3],reads:[],ret:null,ln};let j=i+1;
+   for(;j<L.length;j++){const u=L[j].replace(/\s+$/,''),l2=j+1;if(!u.trim())continue;if(!/^\s/.test(u))break;if(u.includes('___'))throw LabErr(l2,'blank not filled','Fill in the blank <code>___</code> on line '+l2+'.','blank');balance(u,l2);
+    let g;if(!/^    \S/.test(u))throw LabErr(l2,'IndentationError','Lines inside a <code>def</code> start with 4 spaces.');
+    if((g=u.match(new RegExp(`^    (\\w+) = ${fn.p}\\[(["'])(\\w+)\\2\\]$`)))){fn.reads.push({v:g[1],key:g[3],ln:l2});continue}
+    if((g=u.match(/^    return (\{.*\})$/))){fn.ret=pyDict(g[1],l2);fn.retLn=l2;continue}
+    if(/=\s*state\[/.test(u)&&fn.p!=='state')throw LabErr(l2,'NameError','This function calls its input <code>'+fn.p+'</code>, not <code>state</code>.');
+    throw LabErr(l2,'not used here','Here, a node reads the state (<code>name = state["key"]</code>) and returns a dict (<code>return {"key": value}</code>).')}
+   if(!fn.ret)throw LabErr(ln,'no return','A node returns its update: <code>return {"key": value}</code>.');S.push({k:'def',ln,fn});i=j-1;continue}
+  if((m=t.match(/^(\w+) = StateGraph\((\w*)\)$/))){S.push({k:'builder',ln,v:m[1],cls:m[2]});continue}
+  if((m=t.match(/^(\w+)\.add_node\((.*)\)$/))){S.push({k:'node',ln,b:m[1],args:splitTop(m[2])});continue}
+  if((m=t.match(/^(\w+)\.add_edge\((.*)\)$/))){S.push({k:'edge',ln,b:m[1],args:splitTop(m[2])});continue}
+  if((m=t.match(/^(\w+) = (\w+)\.compile\(\)$/))){S.push({k:'compile',ln,v:m[1],b:m[2]});continue}
+  if((m=t.match(/^(\w+) = (\w+)\.invoke\((.*)\)$/))){S.push({k:'invoke',ln,v:m[1],app:m[2],input:pyDict(m[3],ln)});continue}
+  if((m=t.match(/^print\((.*)\)$/))){S.push({k:'print',ln,x:m[1].trim()});continue}
+  throw LabErr(ln,'SyntaxError','I can’t read line '+ln+'. Look for a typo, or a missing bracket or quote.')}
+ return S}
+function execPy(S){const env={names:new Set(),cls:null,fns:{},b:null,nodes:{},order:[],edges:[],apps:{},vars:{}},out=[],ev=[];
+ const need=(n,ln)=>{if(!env.names.has(n))throw LabErr(ln,`NameError: name '${n}' is not defined`,`Python doesn’t know <code>${n}</code> yet. Check the spelling, and that it is imported or defined above this line.`,'name')};
+ const callNode=(fn,st)=>{const loc={};for(const r of fn.reads){if(!(r.key in st))throw {kind:'key',key:r.key,node:fn.name,ln:r.ln};loc[r.v]=st[r.key]}
+  const up={};for(const [k,x] of Object.entries(fn.ret)){if('ref' in x){if(!(x.ref in loc))throw LabErr(fn.retLn,`NameError: name '${x.ref}' is not defined`,`<code>${x.ref}</code> isn’t defined in <code>${fn.name}</code>. Read it from the state first.`,'name');up[k]=loc[x.ref]}else up[k]=x.v}return up};
+ for(const s of S){const ln=s.ln;
+  if(s.k==='import')s.names.forEach(n=>env.names.add(n));
+  else if(s.k==='class'){need(s.base,ln);if(s.base!=='TypedDict')throw LabErr(ln,'not a TypedDict','A state class is written with <code>TypedDict</code>.');env.cls=s;env.names.add(s.name)}
+  else if(s.k==='def'){if(s.fn.ann)need(s.fn.ann,ln);env.fns[s.fn.name]=s.fn;env.names.add(s.fn.name)}
+  else if(s.k==='builder'){need('StateGraph',ln);if(!s.cls)throw LabErr(ln,'StateGraph needs the state class','<code>StateGraph</code> is created with your state class, like <code>StateGraph(RocketState)</code>.');need(s.cls,ln);env.b=s.v;env.names.add(s.v);env.nodes={};env.order=[];env.edges=[]}
+  else if(s.k==='node'){need(s.b,ln);if(s.args.length!==2)throw LabErr(ln,'add_node takes 2 things','<code>add_node</code> takes two things: the name, then the function.');
+   const [a,f]=s.args,nm=a.match(/^(["'])(\w+)\1$/);if(!nm)throw LabErr(ln,'the name goes in quotes','The node’s name is text, so it goes in quotes: <code>"launch"</code>.');
+   if(/\(\)$/.test(f))throw LabErr(ln,'pass the function, not a call','The brackets <b>call</b> the function right now. <code>add_node</code> needs the function itself, without <code>()</code>.');
+   if(/^["']/.test(f))throw LabErr(ln,'the function has no quotes','The second thing is the function itself, without quotes.');need(f,ln);if(!env.fns[f])throw LabErr(ln,`${f} is not a function`,`<code>${f}</code> isn’t a node function.`);
+   if(env.nodes[nm[2]])throw LabErr(ln,`ValueError: Node \`${nm[2]}\` already present.`,`The node <code>${nm[2]}</code> was already added.`);env.nodes[nm[2]]=env.fns[f];env.order.push(nm[2])}
+  else if(s.k==='edge'){need(s.b,ln);if(s.args.length!==2)throw LabErr(ln,'add_edge takes 2 things','<code>add_edge</code> takes two things: where the edge starts, and the node that runs next.');
+   const ends=s.args.map(x=>{if(x==='START'||x==='END'){need(x,ln);return x}const q=x.match(/^(["'])(\w+)\1$/);if(!q)throw LabErr(ln,'node names go in quotes','Node names go in quotes, like <code>"fuel_rocket"</code>. Only <code>START</code> and <code>END</code> have no quotes.');return q[2]});
+   if(ends[0]==='END')throw LabErr(ln,'END cannot be a start node','<code>END</code> is where a run finishes. No edge can start from it.');
+   if(ends[1]==='START')throw LabErr(ln,'START cannot be an end node','<code>START</code> is where runs begin. No edge can point into it.');env.edges.push([...ends,ln])}
+  else if(s.k==='compile'){need(s.b,ln);
+   for(const [a,b,l] of env.edges){if(a!=='START'&&!env.nodes[a])throw LabErr(ln,`ValueError: Found edge starting at unknown node '${a}'`,`compile() stopped: an edge (line ${l}) starts at <code>${a}</code>, but no node has that name.`,'compile');
+    if(b!=='END'&&!env.nodes[b])throw LabErr(ln,`ValueError: Found edge ending at unknown node '${b}'`,`compile() stopped: an edge (line ${l}) points to <code>${b}</code>, but no node has that name.`,'compile')}
+   if(!env.edges.some(e=>e[0]==='START'))throw LabErr(ln,'ValueError: Graph must have an entrypoint','compile() stopped: there’s no edge from <code>START</code>, so it doesn’t know where a run begins.','compile');
+   env.apps[s.v]={nodes:{...env.nodes},order:[...env.order],edges:env.edges.map(e=>[...e])};env.names.add(s.v);ev.push({k:'compiled'})}
+  else if(s.k==='invoke'){need(s.app,ln);const G=env.apps[s.app];if(!G)throw LabErr(ln,`${s.app} is not a compiled graph`,`Only a compiled graph can run. Call <code>invoke()</code> on what <code>compile()</code> returned.`);
+   const st={};for(const [k,x] of Object.entries(s.input)){if('ref' in x)throw LabErr(ln,'use a value','The starting state uses plain values.');st[k]=x.v}
+   const tr=[],st0={...st};let cur='START',n=0,stop=null;
+   while(true){const outs=G.edges.filter(e=>e[0]===cur);if(!outs.length){stop={kind:'stop',at:cur};break}
+    if(outs.length>1){stop={kind:'two',at:cur};break}const nx=outs[0][1];if(nx==='END')break;if(++n>25){stop={kind:'loop'};break}
+    const fn=G.nodes[nx];let up;try{up=callNode(fn,st)}catch(e){if(e.kind==='key'){stop={...e,node:nx};break}throw e}
+    const bad=Object.keys(up).find(k=>!(k in env.cls.fields));if(bad){stop={kind:'field',node:nx,key:bad};break}
+    Object.assign(st,up);tr.push({node:nx,up,st:{...st}});cur=nx}
+   env.vars[s.v]={...st};env.names.add(s.v);ev.push({k:'run',tr,stop,st:{...st},input:st0});if(stop)break}
+  else if(s.k==='print'){const x=s.x;let m;
+   if((m=x.match(/^(\w+)\((\{.*\})\)$/))){need(m[1],ln);const fn=env.fns[m[1]];const inp={};for(const [k,v] of Object.entries(pyDict(m[2],ln)))inp[k]=v.v;
+    let up;try{up=callNode(fn,inp)}catch(e){if(e.kind==='key'){out.push({e:`KeyError: '${e.key}'`});ev.push({k:'test',fn:fn.name,err:e,input:inp});return {env,out,ev,err:LabErr(e.ln,`KeyError: '${e.key}'`,`<code>${fn.name}</code> reads <code>state["${e.key}"]</code>, but the test input has no <code>${e.key}</code>.`,'key')}}throw e}
+    out.push({o:pyRepr(up)});ev.push({k:'test',fn:fn.name,up,input:inp})}
+   else if((m=x.match(/^(\w+)\[(["'])(\w+)\2\]$/))){need(m[1],ln);const v=env.vars[m[1]];if(!(m[3] in v)){out.push({e:`KeyError: '${m[3]}'`});return {env,out,ev,err:LabErr(ln,`KeyError: '${m[3]}'`,`The final state has no <code>${m[3]}</code>.`,'key')}}out.push({o:typeof v[m[3]]==='string'?v[m[3]]:pyRepr(v[m[3]])})}
+   else throw LabErr(ln,'print what?','Here, print a node test like <code>print(fly({...}))</code>, or a result like <code>print(result["status"])</code>.')}}
+ return {env,out,ev}}
+function fieldsOf(src){const m=src.match(/class \w+\(TypedDict\):\n((?:    .*\n?)*)/);return m?[...m[1].matchAll(/^    (\w+):/gm)].map(x=>x[1]):[]}
+function liveGraph(src){const nodes=[],edges=[];let m;const rn=/add_node\(\s*["'](\w+)["']/g,re=/add_edge\(\s*(START|END|["']\w+["'])\s*,\s*(START|END|["']\w+["'])\s*\)/g;
+ while((m=rn.exec(src)))if(!nodes.includes(m[1]))nodes.push(m[1]);while((m=re.exec(src)))edges.push([m[1],m[2]].map(x=>x.replace(/["']/g,'')));return {nodes,edges}}
+
+/* ---------- the two scenes ---------- */
+const SKY='<defs><linearGradient id="lsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF9F5"/><stop offset="1" stop-color="#EDE7DD"/></linearGradient></defs><rect width="640" height="280" fill="url(#lsky)"/><g fill="#D9D1C4">'+[[60,40],[180,24],[420,30],[560,52],[300,70],[120,96],[600,110]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6"/>`).join('')+'</g><rect y="248" width="640" height="32" fill="#E3DACC"/>';
+const INK='#2A2723',INK2='#5A544B',GOLD='#E2A031';
+const ROCKET=`<svg viewBox="0 0 640 280" class="lsvg" preserveAspectRatio="xMidYMax meet">${SKY}
+ <text id="cd" x="320" y="70" text-anchor="middle" class="cdt"></text>
+ <g id="tank"><rect x="120" y="168" width="54" height="80" rx="12" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="147" y="196" text-anchor="middle" class="lbt">FUEL</text><rect x="134" y="206" width="26" height="34" rx="4" fill="${GOLD}"/></g>
+ <path id="hose" d="M174 214 Q240 250 304 214" fill="none" stroke="${INK}" stroke-width="4" stroke-dasharray="7 5" opacity="0"/>
+ <g><rect x="248" y="118" width="8" height="130" fill="#A8A093"/>${[130,160,190,220].map(y=>`<rect x="256" y="${y}" width="40" height="4" fill="#A8A093"/>`).join('')}</g>
+ <rect x="268" y="240" width="104" height="9" rx="2" fill="${INK}"/>
+ <g id="rk" class="mv"><g id="fl" opacity="0"><path d="M306 222 Q320 274 334 222Z" fill="${GOLD}"/><path d="M313 222 Q320 252 327 222Z" fill="#E36A3A"/></g>
+  <path d="M302 222 L286 240 L302 236Z M338 222 L354 240 L338 236Z" fill="#D97757" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M320 104 Q338 128 338 160 V226 H302 V160 Q302 128 320 104Z" fill="#fff" stroke="${INK}" stroke-width="2"/>
+  <path d="M320 104 Q330 116 334 132 H306 Q310 116 320 104Z" fill="#D97757"/>
+  <circle cx="320" cy="152" r="9" fill="#EDE7DD" stroke="${INK}" stroke-width="2"/>
+  <rect x="313" y="176" width="14" height="40" rx="3" fill="#fff" stroke="${INK}" stroke-width="1.5"/><rect id="fuelbar" x="315" y="214" width="10" height="0" rx="2" fill="${GOLD}"/></g>
+ <g id="sm" opacity="0" fill="#CFC7BA">${[[296,246,12],[344,248,14],[320,256,16],[280,252,9],[360,252,10]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+ <g><rect x="430" y="150" width="130" height="80" rx="12" fill="${INK}"/><text x="495" y="172" text-anchor="middle" class="lbt w">CHECKS</text>${[465,495,525].map((x,i)=>`<circle id="lp${i}" cx="${x}" cy="200" r="10" fill="${INK2}" stroke="#fff" stroke-width="1.5"/>`).join('')}</g>
+ <text id="boom" x="320" y="150" text-anchor="middle" class="boomt" opacity="0">💥</text></svg>`;
+const DRONE=`<svg viewBox="0 0 640 280" class="lsvg" preserveAspectRatio="xMidYMax meet">${SKY}
+ <rect x="0" y="244" width="640" height="6" fill="#D5CBBC"/>
+ <g><rect x="30" y="168" width="120" height="80" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="62" y="206" width="56" height="42" fill="#EDE7DD" stroke="${INK}" stroke-width="2"/><text x="90" y="190" text-anchor="middle" class="lbt">DEPOT</text><rect x="58" y="160" width="64" height="8" rx="2" fill="${INK}"/></g>
+ <g><path d="M486 182 L548 140 L610 182Z" fill="#D97757"/><rect x="494" y="180" width="108" height="68" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="536" y="206" width="26" height="42" rx="2" fill="${GOLD}" stroke="${INK}" stroke-width="2"/>
+  <g id="sign" opacity="0"><rect x="482" y="252" width="132" height="22" rx="5" fill="#fff" stroke="${INK}" stroke-width="1.5"/><text id="adr" x="548" y="267" text-anchor="middle" class="lbt"></text></g></g>
+ <g id="pin" opacity="0" class="mv"><path d="M548 96 c-12 0-20 9-20 20 c0 15 20 30 20 30 s20-15 20-30 c0-11-8-20-20-20z" fill="#D97757"/><circle cx="548" cy="116" r="7" fill="#fff"/></g>
+ <g id="cust"><circle cx="470" cy="214" r="9" fill="#F4C9B0" stroke="${INK}" stroke-width="2"/><rect x="460" y="224" width="20" height="24" rx="6" fill="#EDE7DD" stroke="${INK}" stroke-width="2"/><text id="cmood" x="470" y="200" text-anchor="middle" class="moodt"></text></g>
+ <g id="bx" opacity="0"><rect x="514" y="228" width="20" height="18" rx="2" fill="#C8A26B" stroke="${INK}" stroke-width="1.5"/></g>
+ <g id="cl" opacity="0"><path d="M262 70 a20 20 0 0 1 38-8 a16 16 0 0 1 30 10 a14 14 0 0 1-4 28 h-62 a16 16 0 0 1-2-30z" fill="#CFC7BA"/><g stroke="#7AA7D9" stroke-width="3" stroke-linecap="round"><path d="M276 106 l-4 10"/><path d="M296 106 l-4 10"/><path d="M316 106 l-4 10"/></g></g>
+ <g id="sun" opacity="0"><circle cx="300" cy="80" r="18" fill="${GOLD}"/><g stroke="${GOLD}" stroke-width="3" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<path d="M${300+26*Math.cos(r)} ${80+26*Math.sin(r)} L${300+33*Math.cos(r)} ${80+33*Math.sin(r)}"/>`}).join('')}</g></g>
+ <g id="dr" class="mv" style="transform:translate(90px,138px)"><g id="drs"><rect x="-26" y="-7" width="52" height="14" rx="7" fill="${INK}"/><rect x="-36" y="-12" width="72" height="4" rx="2" fill="#1C1A17"/>
+  <ellipse class="rot" cx="-36" cy="-14" rx="12" ry="2.5" fill="#A8A093"/><ellipse class="rot" cx="36" cy="-14" rx="12" ry="2.5" fill="#A8A093"/><circle cx="0" cy="0" r="3.5" fill="${GOLD}"/>
+  <g id="pc" opacity="0"><path d="M-6 7 L-8 16 M6 7 L8 16" stroke="${INK}" stroke-width="1.5"/><rect x="-11" y="16" width="22" height="18" rx="2" fill="#C8A26B" stroke="${INK}" stroke-width="1.5"/></g>
+  <text id="dq" x="0" y="-24" text-anchor="middle" class="moodt" opacity="0">?</text></g></g></svg>`;
+const SCENES={
+ rocket:{svg:ROCKET,cls:'RocketState',
+  reset(){$('#rk').style.transform='';$('#fuelbar').setAttribute('height',0);$('#fuelbar').setAttribute('y',214);$('#hose').style.opacity=0;[0,1,2].forEach(i=>$('#lp'+i).setAttribute('fill',INK2));$('#fl').style.opacity=0;$('#sm').style.opacity=0;$('#boom').style.opacity=0;$('#cd').textContent=''},
+  async act(n,up){if(n==='fuel_rocket'){SFX.fuel();$('#hose').style.opacity=1;await sleep(300);const h=Math.max(0,Math.min(1,(+up.fuel||0)/100))*36;$('#fuelbar').setAttribute('height',h);$('#fuelbar').setAttribute('y',214-h);await sleep(800);$('#hose').style.opacity=0}
+   else if(n==='run_checks'){for(let i=0;i<3;i++){$('#lp'+i).setAttribute('fill','#1E9B6A');SFX.lamp(i);await sleep(300)}}
+   else if(n==='launch'){for(const c of ['3','2','1']){$('#cd').textContent=c;SFX.beep();await sleep(550)}$('#cd').textContent='Lift-off!';SFX.beep(1);SFX.launch();$('#fl').style.opacity=1;$('#sm').style.opacity=.9;await sleep(200);$('#rk').style.transform='translateY(-330px)';await sleep(1500)}
+   else await sleep(500)},
+  async fail(f){if(f.kind==='key'&&f.node==='launch'){$('#cd').textContent='3… 2… 1…';SFX.beep();await sleep(700);$('#fl').style.opacity=.6;$('#sm').style.opacity=1;$('#rk').style.transform='translateY(-26px)';await sleep(450);$('#fl').style.opacity=0;$('#rk').style.transform='translate(40px,6px) rotate(68deg)';$('#boom').style.opacity=1;SFX.crash();$('#cd').textContent='Launch failed';await sleep(900)}
+   else if(f.kind==='key'&&f.node==='run_checks'){SFX.alarm();for(let k=0;k<3;k++){[0,1,2].forEach(i=>$('#lp'+i).setAttribute('fill','#DC4B4B'));await sleep(250);[0,1,2].forEach(i=>$('#lp'+i).setAttribute('fill',INK2));await sleep(200)}}
+   else if(f.kind==='stop'){SFX.stuck();$('#cd').textContent='3… ⏸';await sleep(600)}
+   else{$('#cd').textContent='⚠';await sleep(400)}}},
+ drone:{svg:DRONE,cls:'DroneState',
+  reset(){$('#dr').style.transform='translate(90px,138px)';$('#drs').classList.remove('spin');$('#pc').style.opacity=0;$('#pin').style.opacity=0;$('#pin').style.transform='translateY(-30px)';$('#sign').style.opacity=0;$('#bx').style.opacity=0;$('#cl').style.opacity=0;$('#sun').style.opacity=0;$('#dq').style.opacity=0;$('#cmood').textContent=''},
+  async act(n,up,st){if(n==='find_address'){SFX.ding();$('#adr').textContent=up.address;$('#sign').style.opacity=1;$('#pin').style.opacity=1;$('#pin').style.transform='none';await sleep(800)}
+   else if(n==='pack_parcel'){SFX.pop();$('#pc').style.opacity=1;await sleep(600)}
+   else if(n==='check_weather'){SFX.rain();$('#cl').style.opacity=1;await sleep(700);if(/clear|sun/i.test(String(up.weather))){SFX.chime();$('#cl').style.opacity=0;$('#sun').style.opacity=1}await sleep(600)}
+   else if(n==='fly'){SFX.hum(1.7);$('#dr').style.transform='translate(320px,60px)';await sleep(700);$('#dr').style.transform='translate(524px,150px)';await sleep(900)}
+   else if(n==='drop_parcel'){SFX.drop();$('#pc').style.opacity=0;$('#bx').style.opacity=1;$('#cmood').textContent='😄';await sleep(800)}
+   else await sleep(500)},
+  async fail(f){if(f.kind==='key'&&f.node==='fly'){SFX.hum(2.4);$('#dr').style.transform='translate(250px,70px)';await sleep(700);$('#dq').style.opacity=1;$('#drs').classList.add('spin');SFX.lost();await sleep(1600)}
+   else if(f.kind==='key'&&f.node==='drop_parcel'){SFX.lost();$('#cmood').textContent='🤷';$('#dq').style.opacity=1;await sleep(900)}
+   else if(f.kind==='stop'){SFX.stuck();$('#dq').textContent='⏸';$('#dq').style.opacity=1;await sleep(600);$('#dq').textContent='?'}
+   else await sleep(400)}}};
+
+/* ---------- the missions (same steps and checks as the blocks game, shorter words) ---------- */
+const R_HEAD='from typing_extensions import TypedDict\nfrom langgraph.graph import END, START, StateGraph\n\nclass RocketState(TypedDict):\n    fuel: int\n    checks: str\n    status: str\n\ndef fuel_rocket(state: RocketState):\n    return {"fuel": 100}\n\ndef run_checks(state: RocketState):\n    fuel = state["fuel"]\n    return {"checks": "all green"}\n\ndef launch(state: RocketState):\n    checks = state["checks"]\n    return {"status": "launched"}\n\nbuilder = StateGraph(RocketState)\nbuilder.add_node("fuel_rocket", fuel_rocket)\nbuilder.add_node("run_checks", run_checks)\n';
+const R_TAIL='\nrocket = builder.compile()\nresult = rocket.invoke({"fuel": 0})\nprint(result["status"])';
+const D_HEAD=w=>`from typing_extensions import TypedDict\nfrom langgraph.graph import END, START, StateGraph\n\nclass DroneState(TypedDict):\n    address: str\n    parcel: str\n    position: str\n    delivered: bool\n${w?'    ___\n':''}\ndef find_address(state: DroneState):\n    return {"address": "12 MG Road"}\n\ndef pack_parcel(state: DroneState):\n    return {"parcel": "books"}\n\n${w?'def check_weather(state: DroneState):\n    ___\n\n':''}def fly(state: DroneState):\n    address = state["address"]\n    return {"position": address}\n\ndef drop_parcel(state: DroneState):\n    parcel = state["parcel"]\n    return {"delivered": True}\n\nbuilder = StateGraph(DroneState)\nbuilder.add_node("find_address", find_address)\nbuilder.add_node("pack_parcel", pack_parcel)\n${w?'___\n':''}builder.add_node("fly", fly)\nbuilder.add_node("drop_parcel", drop_parcel)\n\n`;
+const D_TAIL='\ndrone = builder.compile()\nresult = drone.invoke({"delivered": False})\nprint(result["delivered"])';
+const D_GOOD='builder.add_edge(START, "find_address")\nbuilder.add_edge("find_address", "pack_parcel")\nbuilder.add_edge("pack_parcel", "fly")\nbuilder.add_edge("fly", "drop_parcel")\nbuilder.add_edge("drop_parcel", END)\n';
+const ranTo=R=>R.ev.find(e=>e.k==='run');
+const MISSIONS=[
+ {key:'rocket',title:'Rocket launch',file:'rocket.py',intro:'Launch a rocket. Its graph has three nodes: fuel_rocket, run_checks and launch.',steps:[
+  {h:'Design the state',
+   brief:'The state has three fields: <code>fuel</code> is a number (<code>int</code>), and <code>checks</code> and <code>status</code> are text (<code>str</code>). Type the two missing fields.',
+   code:'from typing_extensions import TypedDict\n\nclass RocketState(TypedDict):\n    fuel: int\n    ___\n    ___',
+   check(R){const f=R.env.cls&&R.env.cls.fields||{};for(const [k,t] of [['fuel','int'],['checks','str'],['status','str']]){if(!(k in f))return `The state needs a field called <code>${k}</code>.`;if(f[k]!==t)return `<code>${k}</code> holds ${t==='int'?'a number':'text'}, so its type is <code>${t}</code>.`}
+    if(Object.keys(f).length>3)return 'The rocket needs only three fields: fuel, checks and status.';return null},
+   good:'Three fields. Each node will fill one of them.',
+   hints:['Each field is one line, <code>name: type</code>, indented like <code>fuel: int</code>.','<code>checks: str</code> on one line, <code>status: str</code> on the next.'],
+   answer:'from typing_extensions import TypedDict\n\nclass RocketState(TypedDict):\n    fuel: int\n    checks: str\n    status: str'},
+  {h:'Write a node',
+   brief:'<code>run_checks</code> reads the fuel. Write its last line so it returns <code>"all green"</code> in the <code>checks</code> field. The <code>print</code> line tests it.',
+   code:'from typing_extensions import TypedDict\n\nclass RocketState(TypedDict):\n    fuel: int\n    checks: str\n    status: str\n\ndef fuel_rocket(state: RocketState):\n    return {"fuel": 100}\n\ndef run_checks(state: RocketState):\n    fuel = state["fuel"]\n    ___\n\nprint(run_checks({"fuel": 100}))',
+   check(R){const t=R.ev.find(e=>e.k==='test'&&e.fn==='run_checks');if(!t||!t.up)return 'Keep the test line: <code>print(run_checks({"fuel": 100}))</code>.';if(!('checks' in t.up))return 'The update goes in the <code>checks</code> field.';if(typeof t.up.checks!=='string')return '<code>checks</code> is text, so its value goes in quotes.';return null},
+   good:'It returned only its update. A node is a plain function, so you can test it alone.',
+   hints:['A node returns a dictionary: <code>return {"key": value}</code>.','<code>return {"checks": "all green"}</code>, indented 4 spaces.'],
+   answer:'from typing_extensions import TypedDict\n\nclass RocketState(TypedDict):\n    fuel: int\n    checks: str\n    status: str\n\ndef fuel_rocket(state: RocketState):\n    return {"fuel": 100}\n\ndef run_checks(state: RocketState):\n    fuel = state["fuel"]\n    return {"checks": "all green"}\n\nprint(run_checks({"fuel": 100}))'},
+  {h:'Build it and launch',
+   brief:'Add the <code>launch</code> node, then 4 edges: <code>START</code> → fuel_rocket → run_checks → launch → <code>END</code>.',
+   code:R_HEAD+'___\n\n___\n___\n___\n___\n'+R_TAIL,
+   check(R){const r=ranTo(R);if(!r)return 'Keep the last lines: <code>compile()</code>, <code>invoke()</code> and <code>print()</code>.';if(r.stop)return 'fail';const n=r.tr.map(x=>x.node).join(',');if(n!=='fuel_rocket,run_checks,launch')return 'All three nodes must run, in order: fuel_rocket, run_checks, launch.';return null},
+   good:'Lift-off! invoke() ran every node along your edges.',
+   hints:['Add it like the others: <code>builder.add_node("launch", launch)</code>. An edge is <code>builder.add_edge("a", "b")</code>.','<code>(START, "fuel_rocket")</code>, <code>("fuel_rocket", "run_checks")</code>, <code>("run_checks", "launch")</code>, <code>("launch", END)</code>.'],
+   answer:R_HEAD+'builder.add_node("launch", launch)\n\nbuilder.add_edge(START, "fuel_rocket")\nbuilder.add_edge("fuel_rocket", "run_checks")\nbuilder.add_edge("run_checks", "launch")\nbuilder.add_edge("launch", END)\n'+R_TAIL},
+  {h:'Crash test',
+   brief:'Break it on purpose: change the edges so <code>launch</code> runs <b>before</b> <code>run_checks</code>. Then run it.',
+   code:null,
+   check(R){const r=ranTo(R);if(r&&r.stop&&r.stop.kind==='key'&&r.stop.node==='launch')return null;if(r&&!r.stop)return 'It still launched. Make <code>launch</code> run before <code>run_checks</code>.';return 'fail'},
+   expectFail:true,
+   good:'<code>launch</code> reads <code>state["checks"]</code>, but run_checks hadn’t saved it yet. A node can only read what earlier nodes saved.',
+   hints:['Point the edge after <code>fuel_rocket</code> to <code>"launch"</code>.','<code>(START, "fuel_rocket")</code>, <code>("fuel_rocket", "launch")</code>, <code>("launch", "run_checks")</code>, <code>("run_checks", END)</code>.'],
+   answer:R_HEAD+'builder.add_node("launch", launch)\n\nbuilder.add_edge(START, "fuel_rocket")\nbuilder.add_edge("fuel_rocket", "launch")\nbuilder.add_edge("launch", "run_checks")\nbuilder.add_edge("run_checks", END)\n'+R_TAIL}]},
+ {key:'drone',title:'Delivery drone',file:'drone.py',intro:'A delivery drone: find the address, pack the parcel, fly there, drop the parcel.',steps:[
+  {h:'Read the state',
+   brief:'<code>fly</code> needs the address. Fill its first line: read <code>state["address"]</code> into a variable called <code>address</code>.',
+   code:'from typing_extensions import TypedDict\n\nclass DroneState(TypedDict):\n    address: str\n    parcel: str\n    position: str\n    delivered: bool\n\ndef fly(state: DroneState):\n    ___\n    return {"position": address}\n\nprint(fly({"address": "12 MG Road"}))',
+   check(R){const f=R.env.fns.fly;if(!f||!f.reads.some(r=>r.key==='address'&&r.v==='address'))return 'Read it into <code>address</code>, from <code>state["address"]</code>.';return null},
+   good:'fly read the address from the state, and flew there.',
+   hints:['The pattern is <code>name = state["key"]</code>, indented 4 spaces.','<code>address = state["address"]</code>'],
+   answer:'from typing_extensions import TypedDict\n\nclass DroneState(TypedDict):\n    address: str\n    parcel: str\n    position: str\n    delivered: bool\n\ndef fly(state: DroneState):\n    address = state["address"]\n    return {"position": address}\n\nprint(fly({"address": "12 MG Road"}))'},
+  {h:'Fix the route',
+   brief:'A teammate wired the edges. Run it first and watch. Then fix the edges and run it again.',
+   code:D_HEAD(false)+'builder.add_edge(START, "fly")\nbuilder.add_edge("fly", "find_address")\nbuilder.add_edge("find_address", "pack_parcel")\nbuilder.add_edge("pack_parcel", "drop_parcel")\nbuilder.add_edge("drop_parcel", END)\n'+D_TAIL,
+   check(R){const r=ranTo(R);if(!r)return 'Keep the last lines: <code>compile()</code>, <code>invoke()</code> and <code>print()</code>.';if(r.stop)return 'fail';if(r.st.delivered!==true)return 'The parcel wasn’t delivered. Every node must run.';return null},
+   failNote:'Each node must run <b>after</b> the node that saves what it reads.',
+   good:'Delivered! Each node ran after the node whose field it reads.',
+   hints:['<code>fly</code> reads <code>address</code>, so it runs after <code>find_address</code>. <code>drop_parcel</code> reads <code>parcel</code>, so it runs after <code>pack_parcel</code>.','START → find_address → pack_parcel → fly → drop_parcel → END'],
+   answer:D_HEAD(false)+D_GOOD+D_TAIL},
+  {h:'Add a node in the middle',
+   brief:'Check the weather before flying: add a field <code>weather: str</code>, make <code>check_weather</code> return <code>{"weather": "clear"}</code>, add the node, and run it between <code>pack_parcel</code> and <code>fly</code>.',
+   code:D_HEAD(true)+D_GOOD+D_TAIL,
+   check(R){const f=R.env.cls&&R.env.cls.fields||{};if(!('weather' in f))return 'Add the field <code>weather: str</code> to <code>DroneState</code>.';const r=ranTo(R);if(!r)return 'Keep the last lines: <code>compile()</code>, <code>invoke()</code> and <code>print()</code>.';if(r.stop)return 'fail';
+    const n=r.tr.map(x=>x.node),a=n.indexOf('pack_parcel'),b=n.indexOf('check_weather'),c=n.indexOf('fly');if(b<0)return 'check_weather didn’t run. Add an edge to it.';if(!(a<b&&b<c))return 'check_weather should run after pack_parcel, and before fly.';return null},
+   good:'Weather checked, parcel delivered. You changed the builder code and ran it again: a fresh builder.',
+   hints:['Field: <code>weather: str</code>. Node: <code>return {"weather": "clear"}</code>. Add it: <code>builder.add_node("check_weather", check_weather)</code>.','Replace <code>("pack_parcel", "fly")</code> with <code>("pack_parcel", "check_weather")</code> and <code>("check_weather", "fly")</code>.'],
+   answer:D_HEAD(false).replace('    delivered: bool\n','    delivered: bool\n    weather: str\n').replace('def fly(','def check_weather(state: DroneState):\n    return {"weather": "clear"}\n\ndef fly(').replace('builder.add_node("fly", fly)','builder.add_node("check_weather", check_weather)\nbuilder.add_node("fly", fly)')+D_GOOD.replace('builder.add_edge("pack_parcel", "fly")\n','builder.add_edge("pack_parcel", "check_weather")\nbuilder.add_edge("check_weather", "fly")\n')+D_TAIL}]}];
+
+// where each hint points in the editor: one pattern per hint, matched line by line
+const SPOTS={rocket:[[/___|^\s+(checks|status)\b/,/___|^\s+(checks|status)\b/],[/___|^\s+return \{"checks/,/___|^\s+return \{"checks/],[/___|add_node\("launch"/,/___|add_edge\(/],[/add_edge\(\s*"fuel_rocket"/,/add_edge\(/]],
+ drone:[[/___|^\s+address\s*=/,/___|^\s+address\s*=/],[/add_edge\(/,/add_edge\(/],[/___|weather|add_node\("fly"/,/add_edge\(\s*"(pack_parcel|check_weather)"/]]};
+MISSIONS.forEach(M=>M.steps.forEach((s,i)=>s.spot=SPOTS[M.key][i]));
+
+/* ---------- the lab screen, in the exam's style ---------- */
+const LABR={n:6,title:'Coding missions',short:'Code it',hue:'#E2A031',icon:'code',sub:'Final part',head:'Coding missions'};
+const labFlat=()=>(S.lab.mi===0?0:MISSIONS[0].steps.length)+S.lab.si;
+let LB={busy:false,err:null,st:null,fields:[]};
+const hlc=l=>{const i=l.search(/(^|\s)#/),code=i<0?l:l.slice(0,i),cm=i<0?'':l.slice(i);const parts=esc(code).split(/(&quot;[^&]*?&quot;|'[^']*')/);
+ return parts.map((t,k)=>k%2?`<span class="s">${t}</span>`:t.replace(/\b(from|import|def|class|return|for|in)\b/g,'<span class="k">$1</span>')).join('')+(cm?`<span class="c">${esc(cm)}</span>`:'')};
+let edt,edh,gut;
+function edPaint(){if(!edt)return;const L=edt.value.split('\n');edh.innerHTML=L.map((l,i)=>`<span class="el2 ${l.includes('___')?'eb':''} ${LB.err&&LB.err.line===i+1?'err':''} ${LB.spot&&LB.spot.test(l)?'hl':''}">${hlc(l)||' '}</span>`).join('\n')+'\n';gut.innerHTML=L.map((_,i)=>`<span class="${LB.err&&LB.err.line===i+1?'err':''}">${i+1}</span>`).join('');
+ edt.style.height=edh.offsetHeight+'px';edt.style.width=Math.max(edh.scrollWidth,edh.offsetWidth)+'px';clearTimeout(edPaint.t);edPaint.t=setTimeout(drawStrip,200)}
+function clearBlank(){const v=edt.value,a=edt.selectionStart,ls=v.lastIndexOf('\n',a-1)+1,le=v.indexOf('\n',a)<0?v.length:v.indexOf('\n',a),line=v.slice(ls,le),k=line.indexOf('___');if(k<0)return false;
+ edt.value=v.slice(0,ls)+line.slice(0,k)+line.slice(k+3)+v.slice(le);edt.selectionStart=edt.selectionEnd=ls+k;LB.err=null;edPaint();return true}
+function mkEditor(host){host.innerHTML='<div class="edw"><div class="gut" id="gut"></div><div class="edin"><pre class="edh" id="edh" aria-hidden="true"></pre><textarea class="edt" id="edt" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your code"></textarea></div></div>';
+ edt=host.querySelector('#edt');edh=host.querySelector('#edh');gut=host.querySelector('#gut');
+ edt.addEventListener('input',()=>{LB.err=null;edPaint()});edt.addEventListener('paste',()=>clearBlank());
+ edt.addEventListener('click',()=>{const v=edt.value,a=edt.selectionStart,ls=v.lastIndexOf('\n',a-1)+1,le=v.indexOf('\n',a)<0?v.length:v.indexOf('\n',a),k=v.slice(ls,le).indexOf('___');if(k>=0)edt.selectionStart=edt.selectionEnd=ls+k});
+ edt.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key.length===1||e.key==='Backspace'||e.key==='Delete'||e.key==='Tab')&&clearBlank()&&e.key!=='Tab'){if(e.key.length===1){e.preventDefault();edt.setRangeText(e.key,edt.selectionStart,edt.selectionEnd,'end');LB.err=null;edPaint()}else e.preventDefault();return}
+  const v=edt.value,a=edt.selectionStart,b=edt.selectionEnd,put=s=>{edt.setRangeText(s,a,b,'end');LB.err=null;edPaint()};
+  if(e.key==='Tab'){e.preventDefault();put('    ')}
+  else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();labRun()}
+  else if(e.key==='Enter'&&v.indexOf('___',a)>=0){e.preventDefault();edt.selectionStart=edt.selectionEnd=v.indexOf('___',a)}
+  else if(e.key==='Enter'){e.preventDefault();const ls=v.lastIndexOf('\n',a-1)+1,line=v.slice(ls,a),ind=line.match(/^ */)[0].length+(/:\s*$/.test(line)?4:0);put('\n'+' '.repeat(ind))}})}
+function drawStrip(){const s=$('#lstrip');if(!s||!edt)return;const {nodes,edges}=liveGraph(edt.value),known=new Set(['START','END',...nodes]);
+ const ghosts=[...new Set(edges.flat().filter(n=>!known.has(n)))],order=['START'],seen=new Set(order);let cur='START';
+ while(true){const e=edges.find(([a,b])=>a===cur&&!seen.has(b)&&known.has(b));if(!e)break;cur=e[1];order.push(cur);seen.add(cur);if(cur==='END')break}
+ nodes.forEach(n=>{if(!seen.has(n)){order.push(n);seen.add(n)}});if(!seen.has('END'))order.push('END');order.push(...ghosts);
+ const used=new Set(edges.flat()),back=edges.some(([a,b])=>order.indexOf(b)>=0&&order.indexOf(b)<order.indexOf(a)),over=edges.some(([a,b])=>order.indexOf(b)>order.indexOf(a)+1),G=40,PH=28,Y=over?40:20,H=Y+PH/2+(back?36:8),pos={};let x=8;
+ order.forEach(n=>{const w=22+n.length*7.3;pos[n]={x,w,c:x+w/2};x+=w+G});const W=x-G+8;
+ const ix=n=>order.indexOf(n),pill=n=>{const p=pos[n],end=n==='END',st=n==='START',gh=ghosts.includes(n),idle=!used.has(n)&&!st&&!end;
+  return `<g class="${idle?'idle':''}"><rect x="${p.x}" y="${Y-PH/2}" width="${p.w}" height="${PH}" rx="${st||end?14:8}" fill="${end||st?'#1C1A17':gh?'#FCEBEA':'#fff'}" stroke="${gh?'#DC4B4B':st||end?'#1C1A17':'#CFC9BD'}" stroke-width="1.5" ${gh?'stroke-dasharray="4 3"':''}/>
+   <text x="${p.c}" y="${Y+4.5}" text-anchor="middle" class="lpt" fill="${end||st?'#fff':gh?'#DC4B4B':'#1C1A17'}">${n}${gh?' ?':''}</text></g>`};
+ const arrows=edges.filter(([a,b])=>pos[a]&&pos[b]).map(([a,b])=>{const A=pos[a],B=pos[b],i=ix(a),j=ix(b);
+  if(j===i+1)return `<path d="M${A.x+A.w+3} ${Y} L${B.x-4} ${Y}" class="la" marker-end="url(#lah)"/>`;
+  if(j>i){const h=Math.min(Y-PH/2-4,10+(j-i)*7);return `<path d="M${A.c} ${Y-PH/2-2} C${A.c} ${Y-PH/2-h-6} ${B.c} ${Y-PH/2-h-6} ${B.c} ${Y-PH/2-4}" class="la" marker-end="url(#lah)"/>`}
+  const h=Math.min(H-Y-PH/2-4,10+(i-j)*7);return `<path d="M${A.c} ${Y+PH/2+2} C${A.c} ${Y+PH/2+h+6} ${B.c} ${Y+PH/2+h+6} ${B.c} ${Y+PH/2+4}" class="la back" marker-end="url(#lah2)"/>`}).join('');
+ s.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;display:block"><defs><marker id="lah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1C1A17"/></marker><marker id="lah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#DC4B4B"/></marker></defs>${arrows}${order.map(pill).join('')}</svg>`}
+function board(st){const f=LB.fields||[],b=$('#lboard');if(!b)return;b.innerHTML=`<div class="lbh">${SCENES[MISSIONS[S.lab.mi].key].cls}</div>${f.length?f.map(k=>`<div class="lbr ${st&&k in st?'full':''}"><b>${k}</b><span>${st&&k in st?esc(pyRepr(st[k])):'—'}</span></div>`).join(''):'<div class="lbr"><span>no fields yet</span></div>'}`}
+const stepPts=()=>S.lab.shown?0:Math.max(0,LAB_PTS[labFlat()]-HINT_COST*(S.lab.h||0));
+function note(h,cls){const n=$('#lnote');if(!n)return;n.hidden=!h;n.className='lnote '+(cls||'');n.innerHTML=h||''}
+
+function labIntro(){setHue(LABR.hue);host(false);
+ const s=show(`<div class="center"><div class="rintro"><div class="big">30/30</div><div class="eyebrow">Questions done</div><h2>Now, code it</h2><p>2 missions · write real LangGraph code · ${LAB_MAX} points</p>
+  <div class="kinds"><span class="chip">${IC.rocket}Rocket launch · 4 steps</span><span class="chip">${IC.graph}Delivery drone · 3 steps</span><span class="chip">${IC.star}100 points a mission · each hint costs 5</span></div>
+  <button class="btn pri" id="go">Start coding ${IC.arrow}</button></div></div>`);
+ SFX.whoosh();const go=()=>{S.phase='lab';save();labMission()};s.querySelector('#go').onclick=go;if(FAST)setTimeout(go,5)}
+function labMission(){RUN++;setHue(LABR.hue);host(false);const M=MISSIONS[S.lab.mi],Sx=M.steps[S.lab.si];
+ const s=show(`${hud(LABR)}<div class="lab"><div class="lpane">
+   <div class="lcard mbrief"><div class="mt"><span class="chip kind" style="color:#8A5A0E;background:var(--goldbg);border-color:rgba(226,160,49,.35)">${S.lab.mi?IC.graph:IC.rocket}Mission ${S.lab.mi+1} of 2 · ${M.title}</span><div class="msteps">${M.steps.map((x,i)=>`<i class="${i<S.lab.si?'done':i===S.lab.si?'on':''}"></i>`).join('')}</div></div>
+    <h3 id="lh">Step ${S.lab.si+1}. ${Sx.h}</h3><p id="lbrief">${Sx.brief}</p></div>
+   <div class="lcard scn"><div class="sbox">${SCENES[M.key].svg}<div class="lboard" id="lboard"></div><div class="lres" id="lres"></div></div><div class="lstrip" id="lstrip"></div></div></div>
+  <div class="lcard edc"><div class="edtab"><i></i>${M.file}<span class="sim">Simulation · the full code runs in Colab</span></div><div class="edscroll" id="eds"></div><div class="cons" id="lcons"><span class="d"># your output appears here</span></div><div class="lnote" id="lnote" hidden></div>
+   <div class="lbtns"><button class="btn pri" id="lrun">${IC.play}Run<kbd>Ctrl ↵</kbd></button><button class="btn ghost" id="lhint" ${S.lab.h>=Sx.hints.length?'disabled':''}>${hintLabel(Sx)}</button><button class="btn ghost" id="lreset">${IC.undo}Reset</button><span class="pts">This step: <b id="lpts">${stepPts()}</b> pts</span></div></div></div>`);
+ wireHud();mkEditor(s.querySelector('#eds'));edt.value=Sx.code!==null?Sx.code:(S.lab.code||'');LB={busy:false,err:null,st:null,fields:fieldsOf(edt.value)};edPaint();SCENES[M.key].reset();board(null);
+ if(S.lab.h){note(Sx.hints[Math.min(S.lab.h,Sx.hints.length)-1],'hint');LB.spot=Sx.spot&&Sx.spot[Math.min(S.lab.h,Sx.hints.length)-1];edPaint()}
+ s.querySelector('#lrun').onclick=labRun;s.querySelector('#lhint').onclick=labHint;s.querySelector('#lreset').onclick=()=>{if(Sx.code!==null){edt.value=Sx.code;LB.err=null;edPaint()}};
+ if(!FAST)setTimeout(()=>edt.focus(),600)}
+const hintLabel=Sx=>S.lab.h>=Sx.hints.length?'No hints left':`Hint <small>−${HINT_COST}</small>`;
+// a hint costs points, so we ask first; then the hint points at the lines to change, without writing them
+function labHint(){const Sx=MISSIONS[S.lab.mi].steps[S.lab.si];if(S.lab.h>=Sx.hints.length||$('.hintm')||LB.busy)return;
+ const now=stepPts(),after=Math.max(0,now-HINT_COST),m=document.createElement('div');m.className='hintm';
+ m.innerHTML=`<div class="hbg"></div><div class="hcard" role="dialog" aria-modal="true"><div class="hic warn">${IC.star}</div><h3>Use a hint?</h3><p>Each hint takes <b>${HINT_COST} points</b> off this step.</p>
+  <div class="hpts"><span>${now}</span>${IC.arrow}<b>${after}</b><small>points for this step</small></div>
+  <div class="hrow"><button class="btn ghost" id="hno">Keep trying</button><button class="btn pri" id="hyes">Show hint ${S.lab.h+1} of ${Sx.hints.length}</button></div></div>`;
+ document.body.append(m);SFX.whoosh&&SFX.whoosh();const close=()=>{m.remove();edt&&edt.focus()};
+ m.querySelector('#hno').onclick=close;m.querySelector('.hbg').onclick=close;m.querySelector('#hyes').focus();
+ m.querySelector('#hyes').onclick=()=>{const i=S.lab.h;S.lab.h++;save();$('#lpts').textContent=stepPts();LB.spot=Sx.spot&&Sx.spot[i];edPaint();
+  const n=edh.querySelectorAll('.el2.hl').length;note(Sx.hints[i],'hint');const b=$('#lhint');b.innerHTML=hintLabel(Sx);b.disabled=S.lab.h>=Sx.hints.length;
+  m.querySelector('.hcard').innerHTML=`<div class="hic">${IC.star}</div><h3>Hint ${i+1} of ${Sx.hints.length}</h3><p class="htx">${Sx.hints[i]}</p>
+   ${n?`<p class="hwhere"><i></i>The highlighted line${n>1?'s':''} in the editor show${n>1?'':'s'} where.</p>`:''}<div class="hrow"><button class="btn pri" id="hok">Got it</button></div>`;
+  m.querySelector('#hok').focus();m.querySelector('#hok').onclick=()=>{close();const h=edh.querySelector('.el2.hl');if(h)h.scrollIntoView({block:'center',behavior:'smooth'})}}}
+async function labRun(){if(LB.next){LB.next();return}if(LB.busy)return;const M=MISSIONS[S.lab.mi],Sx=M.steps[S.lab.si],SC=SCENES[M.key],t=RUN;LB.busy=true;LB.err=null;edPaint();SC.reset();SFX.run();note('');
+ const cons=$('#lcons'),put=h=>cons.insertAdjacentHTML('beforeend',h);cons.innerHTML='<span class="d">&gt;&gt;&gt; run</span>';$('#lres').innerHTML='';$('#lrun').disabled=true;
+ let R;try{R=execPy(parsePy(edt.value))}catch(e){R={err:e.line?e:LabErr(0,String(e.message||e),'Something went wrong. Check your code.'),ev:[],out:[],env:{cls:null,fns:{}}}}
+ LB.fields=R.env&&R.env.cls?Object.keys(R.env.cls.fields):fieldsOf(edt.value);board(null);
+ const done=async(ok,msg)=>{LB.busy=false;const b=$('#lrun');if(b)b.disabled=false;if(t!==RUN)return;
+  if(!ok){SFX.fail();note(msg,'bad');return}
+  const pts=stepPts(),k=labFlat();S.lab.steps[k]={pts,hints:S.lab.h,shown:!!S.lab.shown};const prev=S.score;S.score+=pts;
+  S.lab.code=Sx.expectFail?'':edt.value;if(S.lab.si===2&&S.lab.mi===0)S.lab.code=edt.value;save();drawTrack();countTo($('#scv'),prev,S.score);
+  SFX.win();confetti(70);const last=S.lab.mi===MISSIONS.length-1&&S.lab.si===M.steps.length-1;
+  $('#lres').innerHTML=`<div class="lwin ${Sx.expectFail?'crash':''}"><b>${Sx.expectFail?'It crashed, as expected':'It works'}</b><em>+${pts} points</em><span style="max-width:340px">${msg}</span><span>Press ${last?'See results':'Next step'}, or click the scene</span></div>`;
+  // the Run button becomes Next, so it's clear how to move on
+  const rb=$('#lrun');rb.innerHTML=`${last?'See results':'Next step'} ${IC.arrow}<kbd>Ctrl ↵</kbd>`;rb.classList.add('clay');rb.classList.remove('pri');rb.disabled=false;$('#lhint').disabled=true;$('#lreset').disabled=true;
+  await new Promise(r=>{if(FAST){setTimeout(r,5);return}LB.next=()=>{LB.next=null;r()};rb.onclick=()=>LB.next&&LB.next();$('#lres').onclick=()=>LB.next&&LB.next()});if(t!==RUN)return;labNext()};
+ if(R.err&&!R.ev.length){LB.err=R.err;edPaint();put(`\n<span class="e">Line ${R.err.line}: ${esc(R.err.msg)}</span>`);await done(false,R.err.say);return}
+ for(const e of R.ev){if(t!==RUN)return;
+  if(e.k==='test'){if(e.err){await SC.fail({kind:'key',node:e.fn});continue}await SC.act(e.fn,e.up,{...e.input,...e.up});LB.st={...e.input,...e.up};board(LB.st)}
+  if(e.k==='run'){LB.st={...e.input};for(const x of e.tr){await SC.act(x.node,x.up,x.st);LB.st=x.st;board(x.st)}
+   if(e.stop){const f=e.stop;await SC.fail(f);LB.st=e.st;board(e.st);
+    const why=f.kind==='key'?`<code>${f.node}</code> reads <code>state["${f.key}"]</code>, but nothing has saved <code>${f.key}</code> yet. The node that saves it must run first.`
+     :f.kind==='stop'?(f.at==='START'?'There’s no edge from <code>START</code>.':`No edge says what runs after <code>${f.at}</code>, so the run stopped there.`)
+     :f.kind==='two'?`<code>${f.at}</code> has two edges out. Here, each node has one edge to the next node.`
+     :f.kind==='field'?`<code>${f.node}</code> returned <code>${f.key}</code>, but the state has no field called <code>${f.key}</code>.`:'The run kept looping, so LangGraph stopped it.';
+    put(`\n<span class="e">${f.kind==='key'?`KeyError: '${f.key}'  (in ${f.node})`:f.kind==='stop'?`the run stopped after ${f.at}`:f.kind==='loop'?'GraphRecursionError':esc(why.replace(/<[^>]+>/g,''))}</span>`);
+    if(Sx.expectFail&&Sx.check(R)===null){await done(true,Sx.good);return}await done(false,why+(Sx.failNote?' '+Sx.failNote:''));return}}}
+ R.out.forEach(o=>put(`\n<span class="${o.e?'e':'o'}">${esc(o.e||o.o)}</span>`));
+ if(R.err){LB.err=R.err;edPaint();await done(false,R.err.say);return}
+ const c=Sx.check(R);if(c===null){await done(true,Sx.good);return}
+ await done(false,c==='fail'?'Something stopped the run. Read the message in the output.':c)}
+function labNext(){const M=MISSIONS[S.lab.mi];S.lab.si++;S.lab.h=0;S.lab.shown=false;LB.spot=null;
+ if(S.lab.si>=M.steps.length){S.lab.mi++;S.lab.si=0;S.lab.code='';if(S.lab.mi>=MISSIONS.length){save();finishExam();return}}save();labMission()}
+// the crash-test step starts from the student's own working rocket code
+const _lm=labMission;
+window.__x={S:()=>S,start:()=>{const b=$('#go');if(b)b.click()},
+ answerNow(){const q=QS[S.order[S.qi]];return q},
+  // test helpers: set the correct answer through each question type's own state, and check the grader
+ auto:()=>{CUR.auto();return CUR.grade()},rawGrade:()=>CUR.grade(),done:()=>CUR.done(),type:()=>QS[S.order[S.qi]].type,
+ lock:()=>lockIn(),labSet:c=>{edt.value=c;edPaint()},labAnswer:()=>MISSIONS[S.lab.mi].steps[S.lab.si].answer,labRun:()=>labRun(),phase:()=>S.phase};
+resume();
+</script>
+</body></html>
