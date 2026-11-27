@@ -794,7 +794,7 @@ function landing(){setHue('#D97757');host(false);
    <p class="lead">30 questions and 2 coding missions in one run. Your score and your league, from Bronze to Diamond, are revealed at the end.</p>
    <div class="form three"><div class="field"><label>Your name</label><input id="nm" maxlength="60" autocomplete="off" spellcheck="false"></div><div class="field"><label>Roll number</label><input id="rl" maxlength="30" autocomplete="off" spellcheck="false"></div><div class="field"><label>User ID</label><input id="ud" maxlength="64" autocomplete="off" spellcheck="false"></div></div>
    <div class="rules">
-    <div class="rule"><i>${IC.full}</i><div><b>Full screen only</b>Leaving it is a warning. The 4th exit ends the exam.</div></div>
+    <div class="rule"><i>${IC.full}</i><div><b>Full screen only</b>Leaving it is a warning. The 3rd exit ends the exam.</div></div>
     <div class="rule"><i>${IC.lock}</i><div><b>Answers lock in</b>No going back. Think, then lock it in.</div></div>
     <div class="rule"><i>${IC.graph}</i><div><b>One mixed run</b>Questions from all five decks, in a mixed order.</div></div>
     <div class="rule"><i>${IC.eye}</i><div><b>Results at the end</b>Right or wrong stays hidden until you finish.</div></div>
@@ -827,9 +827,9 @@ const LIVE=()=>S&&!['land','done'].includes(S.phase);
 let GUARD=false,lastV=0;
 function violation(why){if(FAST||!LOCK||!LIVE()||GUARD)return;const now=Date.now();if(now-lastV<1500)return;lastV=now;
  S.warn++;S.log.push({t:now,why});save();SFX.warn();
- if(S.warn>3){S.terminated=true;finishExam();return}guard(why)}
-function guard(why){GUARD=true;const last=S.warn===3,g=document.createElement('div');g.className='guard';
- g.innerHTML=`<div class="gcard ${last?'last':''}"><div class="gi">${IC.warn}</div><h3>${last?'Last warning':'Warning '+S.warn+' of 3'}</h3>
+ if(S.warn>=3){S.terminated=true;finishExam();return}guard(why)}
+function guard(why){GUARD=true;const last=S.warn===2,g=document.createElement('div');g.className='guard';
+ g.innerHTML=`<div class="gcard ${last?'last':''}"><div class="gi">${IC.warn}</div><h3>${last?'Last warning: '+S.warn+' of 3':'Warning '+S.warn+' of 3'}</h3>
   <p>${esc(why)}. ${last?'One more exit and your exam ends and is submitted as it is.':'Stay in full screen until you finish. Each exit is counted.'}</p>
   <div class="pips">${[1,2,3].map(i=>`<i class="${i<=S.warn?'on':''}"></i>`).join('')}</div><button class="btn pri" id="back">${IC.full}Back to full screen</button></div>`;
  document.body.append(g);g.querySelector('#back').onclick=async()=>{if(await enterFS()){g.remove();GUARD=false}}}
@@ -1030,7 +1030,7 @@ const TOUR=[
  {el:'#ref2',text:'Tap View code to see the deck’s code. Lines that a question tests are hidden.'},
  {el:'#qb',text:'Answer here. The tip at the bottom of the card says how.'},
  {el:'.stat.prog',text:'Your progress. Right and wrong stay hidden until you finish.'},
- {el:'.stat.shield',text:'Leaving full screen counts as a warning. The 4th exit ends the exam.'},
+ {el:'.stat.shield',text:'Leaving full screen counts as a warning. The 3rd exit ends the exam.'},
  {el:'#lock',text:'Sure of your answer? Lock it in. You can’t change it after that.',done:'Let’s go'}];
 let TI=-1;
 function startTour(){if(FAST||$('#tour'))return;const t=document.createElement('div');t.id='tour';
@@ -1079,7 +1079,7 @@ async function reveal(t){if(FAST||S.revealed)return;S.revealed=true;save();SFX.r
  await new Promise(r=>{const end=()=>{o.remove();r()};o.onclick=end;setTimeout(end,2800)})}
 function results(){host(false);setHue('#D97757');const {ok,lab,mins}=stats(),t=tierFor(S.score);S.tier=Math.max(S.tier,t);reveal(t);
  const rounds=ROUNDS.map(R=>{const ids=QS.map((q,i)=>i).filter(i=>QS[i].r===R.id),c=ids.filter(i=>S.answers[i]&&S.answers[i].ok).length;return {R,c,n:ids.length}});
- const s=show(`<div class="res"><div class="rhero">${badge(t)}<div><div class="eyebrow">LangGraph League · final result</div><h1>${TIERS[t].n} league</h1><p>${esc(S.name)}${S.roll?' · '+esc(S.roll):''}${S.uid?' · ID '+esc(S.uid):''}</p>${S.terminated?'<span class="ended">Exam ended: left full screen more than 3 times</span>':''}</div>
+ const s=show(`<div class="res"><div class="rhero">${badge(t)}<div><div class="eyebrow">LangGraph League · final result</div><h1>${TIERS[t].n} league</h1><p>${esc(S.name)}${S.roll?' · '+esc(S.roll):''}${S.uid?' · ID '+esc(S.uid):''}</p>${S.terminated?'<span class="ended">Exam ended: left full screen 3 times</span>':''}</div>
   <div class="tot"><b id="tot">0</b><small>points out of ${MAXPTS}</small></div></div>
   <div class="kpis"><div class="kpi"><small>Correct</small><b>${ok}/${QS.length}</b></div><div class="kpi"><small>Accuracy</small><b>${Math.round(ok/QS.length*100)}%</b></div><div class="kpi"><small>Best streak</small><b>${S.best}</b></div><div class="kpi"><small>Coding</small><b>${lab}/${LAB_MAX}</b></div><div class="kpi"><small>Warnings</small><b>${S.warn}/3</b></div></div>
   <div class="rgrid"><div class="panel"><h4>By deck</h4>${rounds.map(x=>`<div class="bar" style="--c:${x.R.hue}"><span>${x.R.n}. ${esc(x.R.short)}</span><div class="tr"><i data-w="${x.c/x.n*100}"></i></div><b>${x.c}/${x.n}</b></div>`).join('')}
@@ -1109,8 +1109,8 @@ function resume(){const p=S.phase;if(p==='land')return landing();if(p==='done')r
  const go=()=>{if(p==='labIntro')labIntro();else if(p==='lab')labMission();else if(Object.keys(S.answers).length>=QS.length){S.phase='labIntro';labIntro()}else{S.phase='q';question()}};
  if(FAST||!LOCK)return go();
  // a reload during the exam counts as leaving it; the student must go back to full screen to continue
- S.warn++;S.log.push({t:Date.now(),why:'You reloaded or closed the exam page'});save();if(S.warn>3){S.terminated=true;return finishExam()}
- go();GUARD=true;const g=document.createElement('div');g.className='guard';g.innerHTML=`<div class="gcard ${S.warn===3?'last':''}"><div class="gi">${IC.warn}</div><h3>Welcome back</h3><p>The exam page was reloaded, so this counts as warning ${S.warn} of 3. Your answers are saved.</p><div class="pips">${[1,2,3].map(i=>`<i class="${i<=S.warn?'on':''}"></i>`).join('')}</div><button class="btn pri" id="back">${IC.full}Back to full screen</button></div>`;
+ S.warn++;S.log.push({t:Date.now(),why:'You reloaded or closed the exam page'});save();if(S.warn>=3){S.terminated=true;return finishExam()}
+ go();GUARD=true;const g=document.createElement('div');g.className='guard';g.innerHTML=`<div class="gcard ${S.warn===2?'last':''}"><div class="gi">${IC.warn}</div><h3>Welcome back</h3><p>The exam page was reloaded, so this counts as warning ${S.warn} of 3. Your answers are saved.${S.warn===2?' One more exit ends the exam.':''}</p><div class="pips">${[1,2,3].map(i=>`<i class="${i<=S.warn?'on':''}"></i>`).join('')}</div><button class="btn pri" id="back">${IC.full}Back to full screen</button></div>`;
  document.body.append(g);g.querySelector('#back').onclick=async()=>{SFX.init();if(await enterFS()){g.remove();GUARD=false}}}
 
 /* ===== Final round: the two coding missions from the LangGraph blocks game (same engine, same checks, simpler words) ===== */
