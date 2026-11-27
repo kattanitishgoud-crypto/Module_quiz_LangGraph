@@ -11,7 +11,8 @@ const ROLL_OK = /^[A-Z0-9._\/-]{1,40}$/;
 function supabase() {
   const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return null;
-  const base = `${url.replace(/\/$/, '')}/rest/v1`;
+  // accept the Project URL with or without a trailing /rest/v1/
+  const base = `${url.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '')}/rest/v1`;
   const headers = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
   return { base, headers };
 }
