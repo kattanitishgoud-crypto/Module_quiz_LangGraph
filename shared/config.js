@@ -1,7 +1,8 @@
-/* Supabase project used by every room and the dashboard.
-   Supabase → Project Settings → API (Data API): copy the Project URL and the "anon public" key here.
-   The anon key is safe in the page: students can only call the game functions in database/schema.sql. */
+/* Your Supabase project (used by the exam and the dashboard).
+   Supabase → Project Settings → API Keys: copy the Project URL and the publishable key ("sb_publishable_…", or the legacy "anon public" key).
+   The publishable key is safe in the page: students can only call the four exam functions in database/setup.sql.
+   NEVER put the secret / service_role key here. Until these are filled in, the exam runs but saves nothing. */
 window.ESCAPE_DB = window.ESCAPE_DB || {
-  url: 'https://govwscrkfuyelwvlukkp.supabase.co',
-  anonKey: 'sb_publishable_zeN-vQeU-lmjx5TUtrJ2XQ_pu3CEhES'
+  url: 'https://YOUR-PROJECT-ID.supabase.co',
+  anonKey: 'YOUR-PUBLISHABLE-KEY'
 };

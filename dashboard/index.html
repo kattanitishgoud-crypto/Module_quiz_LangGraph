@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LangGraph League · Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../shared/config.js"></script>
+<style>
+:root{color-scheme:light;
+ --bg:#f6f5f1;--surface:#ffffff;--line:#e6e3dc;--grid:#efede7;--ink:#191919;--ink2:#666666;--ink3:#8a8a8a;
+ --accent:#D97757;--s1:#257de0;--s1soft:#cce3fd;--muted:#c9c6bf;
+ --good:#0aac23;--goodt:#006c10;--goodbg:#e3f6e6;--bad:#dc3c3d;--badt:#b3261e;--badbg:#fdeaea;--warn:#fbb315;--warnbg:#fff4d6;--warnt:#7a5300;
+ --l0:#c9c6bf;--l1:#84b9f3;--l2:#257de0;--l3:#0f4a96;
+ --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+ --bg:#121212;--surface:#191919;--line:#2c2c2c;--grid:#242424;--ink:#efefef;--ink2:#a8a8a8;--ink3:#8a8a8a;
+ --s1:#338ced;--s1soft:#1b3557;--muted:#4a4a4a;--goodt:#5fd36f;--goodbg:#12301a;--badt:#ff8a8a;--badbg:#3a1616;--warnbg:#3a2e0c;--warnt:#fbd36b;
+ --l0:#4a4a4a;--l1:#1757ac;--l2:#338ced;--l3:#9dc8f7}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 24px 60px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.mk{width:38px;height:38px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:#fff;font-weight:800}
+header h1{font-size:20px;margin:0;line-height:1.2}
+header small{color:var(--ink2)}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:7px 13px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink3)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.danger{color:var(--badt)}
+.btn.sm{padding:3px 9px;font-size:12px;border-radius:7px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:16px}
+.filters label{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.filters select,.filters input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 9px}
+.filters input{min-width:220px}
+.upd{font-size:12px;color:var(--ink3)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi small{display:block;color:var(--ink2);font-size:12px}
+.kpi b{display:block;font-size:24px;white-space:nowrap;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi span{display:block;font-size:12px;color:var(--ink3);margin-top:2px}
+.kpi .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-bottom:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media (max-width:1000px){.c4,.c5,.c6,.c7,.c8{grid-column:span 12}}
+.card h2{font-size:15px;margin:0 0 2px}
+.card .sub{font-size:12px;color:var(--ink2);margin:0 0 14px}
+.empty{color:var(--ink3);font-size:13px;padding:18px 0;text-align:center}
+/* horizontal bars */
+.hb{display:grid;grid-template-columns:minmax(90px,auto) 1fr 70px;gap:8px 10px;align-items:center}
+.hb .lb{font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .tr{height:16px;position:relative}
+.hb .fl{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;min-width:2px}
+.hb .vl{font-size:12px;color:var(--ink2);text-align:right;font-variant-numeric:tabular-nums}
+.hb .row{display:contents}
+.hb .row:hover .lb{text-decoration:underline}
+/* columns (histograms) */
+.cols{position:relative;height:170px;margin:6px 0 0 30px;border-bottom:1px solid var(--ink3)}
+.cols .gl{position:absolute;left:0;right:0;border-top:1px solid var(--grid)}
+.cols .gl i{position:absolute;left:-30px;top:-8px;width:26px;text-align:right;font-size:11px;font-style:normal;color:var(--ink3)}
+.cols .bars{position:absolute;inset:0;display:flex;align-items:flex-end;gap:2px}
+.cols .b{flex:1;position:relative;height:100%;display:flex;align-items:flex-end;cursor:default}
+.cols .b i{display:block;width:100%;border-radius:4px 4px 0 0;min-height:0}
+.cols .b:hover i{filter:brightness(.92)}
+.cols .pl{position:absolute;top:-6px;bottom:0;border-left:2px dashed var(--ink);pointer-events:none}
+.cols .pl span{position:absolute;top:-14px;left:4px;font-size:11px;white-space:nowrap;color:var(--ink)}
+.xl{display:flex;gap:2px;margin-left:30px;font-size:11px;color:var(--ink3)}
+.xl span{flex:1;text-align:center}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* stacked result bar */
+.stack{display:flex;height:22px;gap:2px;margin:6px 0 4px}
+.stack div{border-radius:4px;min-width:0}
+/* tables */
+.tw{overflow:auto;max-height:640px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{position:sticky;top:0;background:var(--surface);font-size:12px;color:var(--ink2);font-weight:600;cursor:pointer;user-select:none;z-index:1}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th[data-dir="asc"]::after{content:" ▲";font-size:9px}th[data-dir="desc"]::after{content:" ▼";font-size:9px}
+tbody tr:hover{background:var(--bg)}
+td .nm{font-weight:600}td .em{color:var(--ink3);font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}
+.chip.ok{background:var(--goodbg);color:var(--goodt)}.chip.no{background:var(--badbg);color:var(--badt)}
+.chip.run{background:var(--s1soft);color:var(--ink)}.chip.idle{background:var(--warnbg);color:var(--warnt)}.chip.term{background:var(--badbg);color:var(--badt)}
+.chip.gray{background:var(--grid);color:var(--ink2)}
+.tbar{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.tbar h2{margin:0}
+details summary{cursor:pointer;color:var(--ink2);font-size:13px}
+.detail td{background:var(--bg);white-space:normal}
+.detail .ex{display:flex;gap:24px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}
+.detail .ex b{color:var(--ink)}
+/* tooltip */
+#tip{position:fixed;pointer-events:none;z-index:50;background:var(--ink);color:var(--bg);font-size:12px;padding:7px 10px;border-radius:8px;max-width:320px;opacity:0;transition:opacity .1s;white-space:pre-line}
+/* login */
+.login{max-width:380px;margin:12vh auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px}
+.login h1{font-size:20px;margin:12px 0 4px}.login p{color:var(--ink2);margin:0 0 18px;font-size:13px}
+.login label{display:block;font-size:12px;color:var(--ink2);margin:12px 0 4px}
+.login input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:9px 11px}
+.login .btn{width:100%;margin-top:18px;padding:10px}
+.err{color:var(--badt);font-size:13px;margin-top:12px;min-height:18px}
+.note{font-size:12px;color:var(--ink3);margin-top:16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div id="tip" role="tooltip"></div>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EXAM='module-quiz-langgraph-league';
+const C=window.ESCAPE_DB||{},ON=!!(C.url&&C.anonKey&&!/YOUR[-_]/i.test(C.url+C.anonKey));
+const sb=ON&&window.supabase?window.supabase.createClient(C.url,C.anonKey):null;
+const STEPS=['Rocket · define the state','Rocket · write the nodes','Rocket · build and launch','Rocket · human in the loop','Drone · state and nodes','Drone · build and deliver','Drone · conditional edge'];
+const LEAGUES=[['No league','var(--l0)'],['Silver','var(--l1)'],['Gold','var(--l2)'],['Platinum','var(--l3)']];
+const ACTIVE_MIN=10;   // an attempt with no save for 10 minutes counts as idle, not "taking it now"
+let D=null,F={section:'',university:'',search:'',status:''},SORT={k:'started_at',dir:'desc'},OPEN=new Set(),TIMER=null;
+
+/* ---------- tooltip: any element with data-tip ---------- */
+const tip=$('#tip');
+addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.style.opacity=0;return}tip.textContent=t.dataset.tip;tip.style.opacity=1;
+ const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(innerWidth-w-8,e.clientX+14)+'px';tip.style.top=(e.clientY-h-12<4?e.clientY+18:e.clientY-h-12)+'px'});
+
+/* ---------- sign in ---------- */
+function loginScreen(msg=''){
+ $('#app').innerHTML=`<form class="login" id="lf"><div class="mk">LG</div><h1>Exam dashboard</h1><p>LangGraph League · for the exam owner only.</p>
+  ${ON?`<label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+  <button class="btn pri" id="lb">Sign in</button><div class="err" id="le">${esc(msg)}</div>
+  <div class="note">Only the emails listed in the database's dashboard_admins table can see the results.</div>`
+  :`<div class="err">The database isn't connected yet. Put your Supabase project URL and publishable key in shared/config.js.</div>`}</form>`;
+ if(!ON)return;
+ $('#lf').onsubmit=async e=>{e.preventDefault();const b=$('#lb');b.disabled=true;b.textContent='Signing in…';$('#le').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+  if(error){b.disabled=false;b.textContent='Sign in';$('#le').textContent=/invalid/i.test(error.message)?'Wrong email or password.':error.message;return}
+  load(true)}}
+async function signOut(){clearInterval(TIMER);await sb.auth.signOut();D=null;loginScreen()}
+
+/* ---------- data ---------- */
+async function load(first){
+ const {data,error}=await sb.rpc('exam_dashboard',{p_exam:EXAM});
+ if(error){if(/admins only/i.test(error.message)){await sb.auth.signOut();return loginScreen('This account is not on the dashboard list. Ask the owner to add your email to dashboard_admins.')}
+  if(/JWT|auth/i.test(error.message))return loginScreen('Please sign in again.');
+  if(first)return loginScreen('Could not load: '+error.message);const u=$('#upd');if(u)u.textContent='Refresh failed: '+error.message;return}
+ D=data;D.loaded=new Date();
+ if(first||!$('#dash'))shell();paint();
+ clearInterval(TIMER);TIMER=setInterval(()=>{if(!document.hidden)load(false)},30000)}
+
+/* ---------- derived numbers ---------- */
+const mins=r=>+r.minutes||0;
+const ended=r=>r.status!=='playing';
+const idle=r=>r.status==='playing'&&(new Date(D.now)-new Date(r.last_seen))/60000>ACTIVE_MIN;
+const statusOf=r=>r.status==='finished'?'Finished':r.status==='terminated'?'Ended (exits)':idle(r)?'Idle':'Taking it now';
+const fmtMin=m=>{m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
+const fmtDate=s=>s?new Date(s).toLocaleString(undefined,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+function filtered(){
+ const keep=x=>(!F.section||x.section===F.section)&&(!F.university||x.university===F.university);
+ return {runs:D.runs.filter(keep),waiting:D.waiting.filter(keep)}}
+
+/* ---------- layout ---------- */
+function shell(){
+ $('#app').innerHTML=`<div class="wrap" id="dash">
+ <header><div class="mk">LG</div><div><h1>${esc(D.settings?.title||'LangGraph League')}</h1><small>Pass mark ${D.settings?.pass_mark??80}% · ${D.settings?.max_attempts??1} attempt${(D.settings?.max_attempts??1)==1?'':'s'} per student · test IDs are not saved</small></div>
+  <div class="sp"></div><span class="upd" id="upd"></span><button class="btn" id="rf">Refresh</button><button class="btn" id="so">Sign out</button></header>
+ <div class="filters">
+  <label>Section <select id="fs"></select></label>
+  <label>University <select id="fu"></select></label>
+  <span class="sp"></span><span class="upd">Filters apply to the whole page</span></div>
+ <div class="kpis" id="kpis"></div>
+ <div class="grid">
+  <div class="card c6"><h2>From sign-in to pass</h2><p class="sub">Students at each stage (each student counted once)</p><div id="funnel"></div></div>
+  <div class="card c6"><h2>Results</h2><p class="sub">Attempts that have ended, and those still open</p><div id="results"></div></div>
+ </div>
+ <div class="grid">
+  <div class="card c8"><h2>Score distribution</h2><p class="sub">Ended attempts by percent of the 500 points</p><div id="hist"></div></div>
+  <div class="card c4"><h2>Leagues</h2><p class="sub">Ended attempts · Silver 80–84 · Gold 85–90 · Platinum 91–100</p><div id="leagues"></div></div>
+ </div>
+ <div class="grid">
+  <div class="card c6"><h2>Time spent</h2><p class="sub">Minutes per ended attempt, from start to finish</p><div id="time"></div></div>
+  <div class="card c6"><h2>Attempts started per day</h2><p class="sub">All attempts, by the day they started</p><div id="days"></div></div>
+ </div>
+ <div class="grid">
+  <div class="card c7"><h2>Questions, hardest first</h2><p class="sub">Share of students who answered each question correctly</p><div id="qs"></div></div>
+  <div class="card c5"><h2>Coding missions</h2><p class="sub">Share of students in the coding part who finished each step · average hints used</p><div id="code"></div></div>
+ </div>
+ <div class="grid"><div class="card c12"><h2>By section</h2><p class="sub">Ended attempts per section</p><div id="secs"></div></div></div>
+ <div class="grid"><div class="card c12">
+  <div class="tbar"><h2>Students</h2><span class="sp"></span>
+   <select id="fst" class="btn"><option value="">Every status</option><option>Finished</option><option>Ended (exits)</option><option>Taking it now</option><option>Idle</option><option value="pass">Passed</option><option value="fail">Not passed</option></select>
+   <input id="fq" class="btn" placeholder="Search name, NIAT ID or email" style="min-width:240px">
+   <button class="btn" id="csv">Download CSV</button></div>
+  <div class="tw" id="tbl"></div>
+  <details style="margin-top:14px"><summary id="wsum"></summary><div class="tw" id="wait" style="margin-top:10px;max-height:320px"></div></details>
+ </div></div>
+ </div>`;
+ $('#rf').onclick=()=>load(false);$('#so').onclick=signOut;
+ $('#fs').onchange=e=>{F.section=e.target.value;paint()};$('#fu').onchange=e=>{F.university=e.target.value;paint()};
+ $('#fst').onchange=e=>{F.status=e.target.value;table()};$('#fq').oninput=e=>{F.search=e.target.value.toLowerCase();table()};
+ $('#csv').onclick=csv}
+
+// the Section and University menus, rebuilt on every refresh so new values show up
+function opts(){const all=[...D.runs,...D.waiting];
+ [['#fs','section'],['#fu','university']].forEach(([id,k])=>{const v=[...new Set(all.map(x=>x[k]).filter(Boolean))].sort();$(id).innerHTML='<option value="">All</option>'+v.map(s=>`<option${F[k]===s?' selected':''}>${esc(s)}</option>`).join('')})}
+function paint(){opts();
+ const {runs,waiting}=filtered();
+ $('#upd').textContent='Updated '+D.loaded.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · refreshes every 30 s';
+ const done=runs.filter(ended),pass=done.filter(r=>r.passed),fail=done.filter(r=>!r.passed),open=runs.filter(r=>!ended(r)),now=open.filter(r=>!idle(r)),idl=open.filter(idle);
+ const started=new Set(runs.map(r=>r.niat)),signed=started.size+waiting.length;
+ const totalMin=runs.reduce((a,r)=>a+mins(r),0),doneMin=done.map(mins);
+ const avgPct=done.length?done.reduce((a,r)=>a+r.percent,0)/done.length:0;
+ const K=(l,v,s,dot)=>`<div class="kpi"><small>${dot?`<i class="dot" style="background:${dot}"></i>`:''}${l}</small><b>${v}</b>${s?`<span>${s}</span>`:''}</div>`;
+ $('#kpis').innerHTML=[
+  K('Signed in',signed,`${waiting.length} not started yet`),
+  K('Attempted',started.size,`${pct(started.size,signed)}% of signed in`),
+  K('Taking it now',now.length,idl.length?`${idl.length} idle over ${ACTIVE_MIN} min`:'saved in the last 10 min'),
+  K('Completed',done.length,`${runs.filter(r=>r.status==='finished').length} finished · ${runs.filter(r=>r.status==='terminated').length} ended by exits`),
+  K('Passed',pass.length,`of ${done.length} ended`,'var(--good)'),
+  K('Not passed',fail.length,`of ${done.length} ended`,'var(--bad)'),
+  K('Pass rate',done.length?pct(pass.length,done.length)+'%':'—','of ended attempts'),
+  K('Average score',done.length?Math.round(avgPct)+'%':'—',done.length?`median ${Math.round(median(done.map(r=>r.percent)))}%`:''),
+  K('Hours spent',(totalMin/60).toFixed(1),'all attempts together'),
+  K('Average time',done.length?fmtMin(doneMin.reduce((a,b)=>a+b,0)/done.length):'—',done.length?`median ${fmtMin(median(doneMin))}`:'')].join('');
+ // funnel
+ const fn=[['Signed in',signed],['Started the exam',started.size],['Finished or ended',new Set(done.map(r=>r.niat)).size],['Passed',new Set(pass.map(r=>r.niat)).size]];
+ $('#funnel').innerHTML=signed?hbars(fn.map(([l,v])=>({l,v,c:'var(--s1)',t:`${l}: ${v} student${v==1?'':'s'} (${pct(v,signed)}% of signed in)`,vl:`${v} · ${pct(v,signed)}%`})),signed):'<div class="empty">No students yet.</div>';
+ // results
+ const parts=[['Passed',pass.length,'var(--good)'],['Not passed',fail.length,'var(--bad)'],['Still open',open.length,'var(--muted)']],tot=runs.length;
+ $('#results').innerHTML=tot?`<div class="stack">${parts.filter(p=>p[1]).map(([l,v,c])=>`<div style="flex:${v};background:${c}" data-tip="${l}: ${v} (${pct(v,tot)}%)"></div>`).join('')}</div>
+  <div class="legend">${parts.map(([l,v,c])=>`<span><i style="background:${c}"></i>${l} <b>${v}</b> · ${pct(v,tot)}%</span>`).join('')}</div>
+  <div style="margin-top:18px">${hbars([
+   {l:'Finished everything',v:runs.filter(r=>r.status==='finished').length,c:'var(--s1)'},
+   {l:'Ended by full-screen exits',v:runs.filter(r=>r.status==='terminated').length,c:'var(--s1)'},
+   {l:'Left full screen at least once',v:runs.filter(r=>r.warnings>0).length,c:'var(--s1)'}].map(x=>({...x,t:`${x.l}: ${x.v} of ${tot} attempts`,vl:`${x.v} · ${pct(x.v,tot)}%`})),tot)}</div>`:'<div class="empty">No attempts yet.</div>';
+ // score histogram
+ const PM=D.settings?.pass_mark??80,bins=Array.from({length:10},(_,i)=>({lo:i*10,hi:i*10+9,n:0}));
+ done.forEach(r=>bins[Math.min(9,Math.floor(r.percent/10))].n++);bins[9].hi=100;
+ $('#hist').innerHTML=done.length?cols(bins.map(b=>({n:b.n,c:b.lo>=PM?'var(--s1)':'var(--muted)',x:`${b.lo}`,t:`${b.lo}–${b.hi}%: ${b.n} attempt${b.n==1?'':'s'}`})),{pass:PM/100,passLabel:`Pass mark ${PM}%`})+
+  `<div class="legend"><span><i style="background:var(--muted)"></i>Below the pass mark</span><span><i style="background:var(--s1)"></i>Passed</span></div>`:'<div class="empty">No ended attempts yet.</div>';
+ // leagues
+ $('#leagues').innerHTML=done.length?hbars(LEAGUES.map(([n,c])=>{const v=done.filter(r=>(r.league||'No league')===n).length;return {l:n,v,c,t:`${n}: ${v} (${pct(v,done.length)}%)`,vl:`${v} · ${pct(v,done.length)}%`}}),done.length):'<div class="empty">No ended attempts yet.</div>';
+ // time spent
+ const TB=[[0,15],[15,30],[30,45],[45,60],[60,75],[75,90],[90,120],[120,1e9]];
+ $('#time').innerHTML=done.length?cols(TB.map(([a,b])=>{const n=doneMin.filter(m=>m>=a&&m<b).length;return {n,c:'var(--s1)',x:b>1e8?`${a}+`:`${a}`,t:`${b>1e8?a+'+ min':a+'–'+b+' min'}: ${n} attempt${n==1?'':'s'}`}}))+`<div class="xl" style="justify-content:flex-end;margin-top:4px"><span style="flex:none">minutes</span></div>`:'<div class="empty">No ended attempts yet.</div>';
+ // days
+ const byDay={};runs.forEach(r=>{const d=new Date(r.started_at).toLocaleDateString(undefined,{day:'2-digit',month:'short'});byDay[d]=(byDay[d]||0)+1});
+ const dayKeys=[...new Map(runs.slice().sort((a,b)=>new Date(a.started_at)-new Date(b.started_at)).map(r=>[new Date(r.started_at).toLocaleDateString(undefined,{day:'2-digit',month:'short'}),1])).keys()].slice(-21);
+ $('#days').innerHTML=runs.length?cols(dayKeys.map(d=>({n:byDay[d],c:'var(--s1)',x:d,t:`${d}: ${byDay[d]} attempt${byDay[d]==1?'':'s'} started`})),{thin:dayKeys.length>10}):'<div class="empty">No attempts yet.</div>';
+ // questions (from every saved answer; filtered by section through the runs' answers is not available, so this card shows everyone)
+ const qs=(D.questions||[]).map(q=>({...q,acc:q.answered?q.correct/q.answered:0})).sort((a,b)=>a.acc-b.acc);
+ $('#qs').innerHTML=qs.length?`<div style="max-height:470px;overflow:auto;padding-right:6px">${hbars(qs.map(q=>({l:short(q.prompt,46),v:Math.round(q.acc*100),c:'var(--s1)',t:`${q.prompt}\n${q.kind||''} · ${q.correct} of ${q.answered} correct (${Math.round(q.acc*100)}%)`,vl:`${Math.round(q.acc*100)}% · ${q.answered}`})),100,'minmax(160px,46%)')}</div>${F.section||F.university?'<p class="sub" style="margin-top:10px">This card always shows every student.</p>':''}`:'<div class="empty">No answers saved yet.</div>';
+ // coding steps
+ const inLab=runs.filter(r=>Array.isArray(r.coding)&&r.coding.some(Boolean)||r.coding_steps>0);
+ $('#code').innerHTML=inLab.length?hbars(STEPS.map((l,i)=>{const got=inLab.filter(r=>Array.isArray(r.coding)&&r.coding[i]),n=got.length,h=n?got.reduce((a,r)=>a+(+r.coding[i].hints||0),0)/n:0,sol=got.filter(r=>r.coding[i].shown).length;
+  return {l,v:pct(n,inLab.length),c:'var(--s1)',t:`${l}\n${n} of ${inLab.length} finished · ${h.toFixed(1)} hints on average${sol?` · ${sol} opened the answer`:''}`,vl:`${pct(n,inLab.length)}% · ${h.toFixed(1)}h`}}),100,'minmax(150px,auto)')+
+  `<p class="sub" style="margin-top:12px">${inLab.length} student${inLab.length==1?'':'s'} reached the coding part · average coding score ${Math.round(inLab.reduce((a,r)=>a+r.coding_score,0)/inLab.length)} of 200</p>`:'<div class="empty">Nobody has reached the coding part yet.</div>';
+ // sections
+ const sec={};runs.forEach(r=>{const k=r.section||'—';(sec[k]=sec[k]||{k,uni:new Set(),runs:[]}).runs.push(r);if(r.university)sec[k].uni.add(r.university)});
+ waiting.forEach(w=>{const k=w.section||'—';(sec[k]=sec[k]||{k,uni:new Set(),runs:[]}).wait=(sec[k].wait||0)+1});
+ const SR=Object.values(sec).sort((a,b)=>String(a.k).localeCompare(String(b.k)));
+ $('#secs').innerHTML=SR.length?`<div class="tw"><table><thead><tr><th>Section</th><th>University</th><th class="num">Signed in</th><th class="num">Attempted</th><th class="num">Ended</th><th class="num">Passed</th><th class="num">Pass rate</th><th class="num">Average score</th><th class="num">Average time</th></tr></thead><tbody>${SR.map(s=>{const d=s.runs.filter(ended),p=d.filter(r=>r.passed).length,att=new Set(s.runs.map(r=>r.niat)).size;
+  return `<tr><td><b>${esc(s.k)}</b></td><td>${esc([...s.uni].join(', ')||'—')}</td><td class="num">${att+(s.wait||0)}</td><td class="num">${att}</td><td class="num">${d.length}</td><td class="num">${p}</td><td class="num">${d.length?pct(p,d.length)+'%':'—'}</td><td class="num">${d.length?Math.round(d.reduce((a,r)=>a+r.percent,0)/d.length)+'%':'—'}</td><td class="num">${d.length?fmtMin(d.reduce((a,r)=>a+mins(r),0)/d.length):'—'}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No students yet.</div>';
+ table()}
+
+/* ---------- small chart builders ---------- */
+function hbars(rows,max,labelCol='minmax(90px,auto)'){max=Math.max(1,max);
+ return `<div class="hb" style="grid-template-columns:${labelCol} 1fr 86px">${rows.map(r=>`<div class="row" data-tip="${esc(r.t)}"><div class="lb" data-tip="${esc(r.t)}">${esc(r.l)}</div><div class="tr" data-tip="${esc(r.t)}"><div class="fl" style="width:${Math.max(0,Math.min(100,r.v/max*100))}%;background:${r.c}" data-tip="${esc(r.t)}"></div></div><div class="vl">${esc(r.vl??r.v)}</div></div>`).join('')}</div>`}
+function cols(bs,o={}){const max=Math.max(1,...bs.map(b=>b.n)),step=niceStep(max),top=Math.ceil(max/step)*step;
+ const gl=[];for(let v=0;v<=top;v+=step)gl.push(`<div class="gl" style="bottom:${v/top*100}%"><i>${v}</i></div>`);
+ return `<div class="cols">${gl.join('')}<div class="bars">${bs.map(b=>`<div class="b" data-tip="${esc(b.t)}"><i style="height:${b.n/top*100}%;background:${b.c}" data-tip="${esc(b.t)}"></i></div>`).join('')}</div>${o.pass!=null?`<div class="pl" style="left:${o.pass*100}%"><span>${esc(o.passLabel)}</span></div>`:''}</div>
+  <div class="xl">${bs.map((b,i)=>`<span>${o.thin&&i%2?'':esc(b.x)}</span>`).join('')}</div>`}
+function niceStep(m){if(m<=5)return 1;if(m<=10)return 2;const p=Math.pow(10,Math.floor(Math.log10(m/4))),n=m/4/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p}
+const short=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s};
+
+/* ---------- students table ---------- */
+const COLS=[['name','Student'],['section','Section'],['status','Status'],['score','Score','num'],['percent','Percent','num'],['passed','Result'],['league','League'],['correct','Questions','num'],['coding_score','Coding','num'],['warnings','Exits','num'],['minutes','Time','num'],['started_at','Started'],['','']];
+function rowsNow(){const {runs}=filtered();let R=runs.map(r=>({...r,status_t:statusOf(r)}));
+ if(F.status==='pass')R=R.filter(r=>ended(r)&&r.passed);else if(F.status==='fail')R=R.filter(r=>ended(r)&&!r.passed);else if(F.status)R=R.filter(r=>r.status_t===F.status);
+ if(F.search)R=R.filter(r=>[r.name,r.niat,r.email].some(x=>String(x||'').toLowerCase().includes(F.search)));
+ const k=SORT.k==='status'?'status_t':SORT.k,d=SORT.dir==='asc'?1:-1;
+ R.sort((a,b)=>{let x=a[k],y=b[k];if(k==='started_at'){x=new Date(x);y=new Date(y)}if(typeof x==='string'||typeof y==='string')return String(x||'').localeCompare(String(y||''))*d;return ((+x||0)-(+y||0))*d});return R}
+function table(){if(!D)return;const R=rowsNow(),{waiting}=filtered();
+ $('#tbl').innerHTML=R.length?`<table><thead><tr>${COLS.map(([k,l,c])=>`<th class="${c||''}" data-k="${k}" ${SORT.k===k?`data-dir="${SORT.dir}"`:''}>${l}</th>`).join('')}</tr></thead><tbody>${R.map(r=>{
+  const st=r.status_t,stc={Finished:'ok','Ended (exits)':'term','Taking it now':'run',Idle:'idle'}[st];
+  const res=ended(r)?`<span class="chip ${r.passed?'ok':'no'}">${r.passed?'✓ Passed':'✕ Not passed'}</span>`:'<span class="chip gray">In progress</span>';
+  return `<tr data-id="${r.run_id}"><td><div class="nm">${esc(r.name)}</div><div class="em">${esc(r.niat)} · ${esc(r.email)}</div></td><td>${esc(r.section||'—')}</td>
+  <td><span class="chip ${stc}">${st}</span></td><td class="num">${r.score} / ${r.max_score}</td><td class="num">${r.percent}%</td><td>${res}</td><td>${esc(ended(r)?(r.league||'No league'):'—')}</td>
+  <td class="num">${r.correct} / ${r.total_qs}</td><td class="num">${r.coding_score} / 200</td><td class="num">${r.warnings}</td><td class="num">${fmtMin(mins(r))}</td><td>${fmtDate(r.started_at)}</td>
+  <td><button class="btn sm" data-more="${r.run_id}">${OPEN.has(r.run_id)?'Less':'More'}</button> <button class="btn sm danger" data-retake="${r.run_id}">Let retake</button></td></tr>
+  ${OPEN.has(r.run_id)?`<tr class="detail"><td colspan="${COLS.length}"><div class="ex">
+   <span>University <b>${esc(r.university||'—')}</b></span><span>Attempt <b>${r.attempt_no}</b></span><span>Questions answered <b>${r.answered} / ${r.total_qs}</b></span>
+   <span>Coding steps <b>${r.coding_steps} / 7</b></span><span>Best streak <b>${r.best_streak??'—'}</b></span><span>Last saved <b>${fmtDate(r.last_seen)}</b></span><span>Ended <b>${fmtDate(r.finished_at)}</b></span>
+   <span>Full-screen exits <b>${(r.exits||[]).length?(r.exits||[]).map(x=>`${fmtDate(x.at)} (${esc(x.why||'left')})`).join(', '):'none'}</b></span>
+   <span>Coding hints <b>${Array.isArray(r.coding)?r.coding.map((c,i)=>c?`${i+1}: ${c.hints||0}${c.shown?' + answer':''}`:'').filter(Boolean).join(' · ')||'—':'—'}</b></span></div></td></tr>`:''}`}).join('')}</tbody></table>`
+  :`<div class="empty">${D.runs.length?'No attempts match these filters.':'No attempts yet.'}</div>`;
+ $('#tbl').querySelectorAll('th[data-k]').forEach(th=>{if(!th.dataset.k)return;th.onclick=()=>{const k=th.dataset.k;SORT={k,dir:SORT.k===k&&SORT.dir==='desc'?'asc':'desc'};table()}});
+ $('#tbl').querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{const id=b.dataset.more;OPEN.has(id)?OPEN.delete(id):OPEN.add(id);table()});
+ $('#tbl').querySelectorAll('[data-retake]').forEach(b=>b.onclick=async()=>{
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Delete attempt?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Let retake'}},4000);return}
+  b.disabled=true;b.textContent='Removing…';const {error}=await sb.rpc('exam_admin_remove_run',{p_run_id:b.dataset.retake});
+  if(error){b.textContent='Failed';alertBox(error.message);return}load(false)});
+ $('#wsum').textContent=`Signed in but never started (${waiting.length})`;
+ $('#wait').innerHTML=waiting.length?`<table><thead><tr><th>Student</th><th>Section</th><th>University</th><th>Signed in</th></tr></thead><tbody>${waiting.map(w=>`<tr><td><div class="nm">${esc(w.name)}</div><div class="em">${esc(w.niat)} · ${esc(w.email)}</div></td><td>${esc(w.section||'—')}</td><td>${esc(w.university||'—')}</td><td>${fmtDate(w.created_at)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Everyone who signed in has started.</div>'}
+function alertBox(m){const u=$('#upd');if(u)u.textContent=m}
+
+/* ---------- CSV ---------- */
+function csv(){const R=rowsNow(),q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const H=['NIAT ID','Name','Email','University','Section','Attempt','Status','Score','Max score','Percent','Passed','League','Questions correct','Questions answered','Total questions','Coding score','Coding steps','Full-screen exits','Minutes','Started','Ended'];
+ const L=R.map(r=>[r.niat,r.name,r.email,r.university,r.section,r.attempt_no,statusOf(r),r.score,r.max_score,r.percent,ended(r)?(r.passed?'yes':'no'):'',ended(r)?(r.league||'No league'):'',r.correct,r.answered,r.total_qs,r.coding_score,r.coding_steps,r.warnings,r.minutes,r.started_at,r.finished_at||''].map(q).join(','));
+ const blob=new Blob(['﻿'+[H.join(','),...L].join('\r\n')],{type:'text/csv'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=`langgraph-league-results-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+/* ---------- start ---------- */
+(async()=>{if(!sb)return loginScreen();const {data}=await sb.auth.getSession();if(data&&data.session)load(true);else loginScreen()})();
+</script>
+</body>
+</html>
