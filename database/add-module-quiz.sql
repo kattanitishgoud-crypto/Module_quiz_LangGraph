@@ -38,6 +38,21 @@ create table if not exists public.exam_runs (
 );
 create index if not exists exam_runs_exam_user on public.exam_runs (exam, user_id);
 
+-- pass mark 80%: the database works out the percent and the result from the score itself, for old rows too
+alter table public.exam_runs add column if not exists percent int
+  generated always as (case when max_score > 0 then score * 100 / max_score else 0 end) stored;      -- rounded down: 79.8% is 79
+alter table public.exam_runs add column if not exists passed boolean
+  generated always as (max_score > 0 and score * 100 >= max_score * 80) stored;                      -- 400 of 500 passes
+-- leagues: Silver 80–84, Gold 85–90, Platinum 91–100; under 80 is 'No league' (Bronze and Diamond are gone)
+create or replace function public.exam_league(p_score int, p_max int) returns text language sql immutable as $$
+  select case when coalesce(p_max, 0) <= 0 or p_score * 100 < p_max * 80 then 'No league'
+              when p_score * 100 < p_max * 85 then 'Silver'
+              when p_score * 100 < p_max * 91 then 'Gold'
+              else 'Platinum' end
+$$;
+update public.exam_runs set rank = exam_league(score, max_score)
+where exam = 'module-quiz-langgraph-league' and rank is distinct from exam_league(score, max_score);
+
 create table if not exists public.exam_answers (
   run_id     uuid not null references public.exam_runs(id) on delete cascade,
   user_id    text not null,
@@ -106,7 +121,7 @@ begin
 end $$;
 
 -- the latest snapshot of a running attempt (after every answer, coding step and full-screen exit).
--- p_state: {phase, score, correct, answered, coding_score, coding_steps, rank, warnings, exits:[...],
+-- p_state: {phase, score, correct, answered, coding_score, coding_steps, warnings, exits:[...],
 --           answers:[{question, position, kind, prompt, correct, points, response}], ...}
 create or replace function public.exam_sync(p_run_id uuid, p_state jsonb)
 returns void language plpgsql security definer set search_path = public as $$
@@ -121,12 +136,12 @@ begin
     answered     = greatest(coalesce((p_state->>'answered')::int, 0), 0),
     coding_score = greatest(coalesce((p_state->>'coding_score')::int, 0), 0),
     coding_steps = greatest(coalesce((p_state->>'coding_steps')::int, 0), 0),
-    rank         = left(p_state->>'rank', 20),
     warnings     = greatest(coalesce((p_state->>'warnings')::int, 0), warnings),   -- exits are never taken back
     exits        = coalesce(p_state->'exits', exits),
     state        = p_state,
     last_seen    = now()
   where id = p_run_id;
+  update exam_runs set rank = exam_league(score, max_score) where id = p_run_id;   -- the league comes from the saved score, not the page
   for a in select * from jsonb_array_elements(coalesce(p_state->'answers', '[]'::jsonb)) loop
     insert into exam_answers (run_id, user_id, exam, question, position, kind, prompt, correct, points, response)
     values (p_run_id, r.user_id, r.exam, (a->>'question')::int, (a->>'position')::int, left(a->>'kind', 30),
@@ -164,7 +179,7 @@ grant execute on function public.exam_finish(uuid, jsonb, boolean)              
 drop view if exists public.exam_summary;
 create view public.exam_summary with (security_invoker = true) as
 select s.user_id as niat_id, s.name, s.email, coalesce(s.university, s.batch) as university, s.section, r.exam, r.attempt_no, r.status,
-       r.score, r.max_score, r.rank, r.correct, r.total_qs, r.coding_score, r.warnings,
+       r.score, r.max_score, r.percent, r.passed, r.rank, r.correct, r.total_qs, r.coding_score, r.warnings,
        r.started_at, r.finished_at,
        extract(epoch from (coalesce(r.finished_at, r.last_seen) - r.started_at))::int / 60 as minutes,
        r.last_seen
